@@ -59,16 +59,16 @@ static int cmd_info(char *args){
 }
 
 static int cmd_x(char *args){
-    int num;
-    swaddr_t star_adress;
-    sscanf(args, "%d%x", &num, &star_adress);
-    int i;
-    for(i = 0; i < num; i++){
-        if(!(i % 4))
-            printf("0x%08x : ", star_adress);
-        printf("0x%08x ", swaddr_read(star_adress, 4));
-        star_adress+=4;
+    if (args == NULL) {
+        printf("Wrong Command!\n");
+        return 0;
     }
+	int num,exprs;
+	sscanf(args,"%d%x",&num,&exprs);
+	int i;
+	for (i = 0;i < num;i ++){
+		printf("0x%8x  0x%x\n",exprs + i*32,swaddr_read(exprs + i * 32,32));
+	}
     return 0;
 }
 
