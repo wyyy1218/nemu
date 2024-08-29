@@ -58,6 +58,15 @@ static int cmd_info(char *args){
 		 return 0;
 }
 
+static int cmd_x(char *args){
+	int n,expr;
+	sscanf(args,"%d%x",&n,&expr);
+	for(int i=0;i<n;i++){
+		printf("0x%8x  0x%x\n",expr + i*32,swaddr_read(expr + i * 32,32));
+	}
+	return 0;
+}
+
 static struct {
 	char *name;
 	char *description;
@@ -68,7 +77,7 @@ static struct {
 	{ "q", "Exit NEMU", cmd_q },
 	{"si","The program pauses after executing N instructions step by step. When N is not given, the default is 1.",cmd_si},
 	{"info","Print register status. Print watchpoint information.",cmd_info},
-
+    {"x","Calculate the value of expression EXPR.",cmd_x}
 	/* TODO: Add more commands */
 
 };
