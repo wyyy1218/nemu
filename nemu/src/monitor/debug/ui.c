@@ -49,6 +49,17 @@ static int cmd_si(char *args){
 	return 0;
 }
 
+static int cmd_info(char *args){
+	if(strcmp(args,"r")==0){
+		 for(int i=R_EAX;i<=R_EDI;i++){
+			printf("$%s\t0x%08x\n", regsl[i], reg_l(i));
+		 }
+	}else {
+			printf("$eip\t0x%08x\n", cpu.eip);
+		 }
+		 return 0;
+}
+
 static struct {
 	char *name;
 	char *description;
@@ -58,6 +69,7 @@ static struct {
 	{ "c", "Continue the execution of the program", cmd_c },
 	{ "q", "Exit NEMU", cmd_q },
 	{"si","The program pauses after executing N instructions step by step. When N is not given, the default is 1.",cmd_si},
+	{"info","Print register status. Print watchpoint information.",cmd_info},
 
 	/* TODO: Add more commands */
 
