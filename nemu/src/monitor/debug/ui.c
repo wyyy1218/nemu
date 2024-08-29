@@ -65,19 +65,18 @@ static int cmd_x(char *args){
 	uint32_t address = 0;
 	sscanf(l,"%d",&len);
 	sscanf(add,"%x",&address);
-	int i = 0;
-	int cnt = 0;
-	for(i=0; i < len; i++){
-		if(cnt == 0) printf("0x%x:  ",address);		
-		printf("%08x ",lnaddr_read(address,4));
-		address+=4;
-		cnt++;
-		if(cnt == 4) {
-			cnt = 0;
+	int count = 0;
+	for(int i=0; i < len; i++){
+		if(count == 0){
+			printf("0x%x:  ",address);		
+		    printf("%08x ",lnaddr_read(address,4));
+		    address+=4;
+		    count++;
+		}else if(count == 4) {
+			count = 0;
 			printf("\n");
 		}
 	}
-	printf("\n");
 	return 0;
 }
 
