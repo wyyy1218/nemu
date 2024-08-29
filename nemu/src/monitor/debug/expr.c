@@ -7,7 +7,11 @@
 #include <regex.h>
 
 enum {
-	NOTYPE = 256, EQ
+//<<<<<<< HEAD
+	NOTYPE = 256, EQ, NOTEQ, AND, OR, DEC, HEX, REG, BITAND, BITOR, BITXOR, VAR, NOP, DER, NEG
+//=======
+
+//>>>>>>> 25df8c427461cfec66f088d7c7a269094dbde5e5
 
 	/* TODO: Add more token types */
 
@@ -24,7 +28,24 @@ static struct rule {
 
 	{" +",	NOTYPE},				// spaces
 	{"\\+", '+'},					// plus
-	{"==", EQ}						// equal
+//<<<<<<< HEAD
+	{"==", EQ},					// equa
+	{"-", '-'},					//minus
+	{"\\*", '*'},					//star
+	{"/", '/'},					//div
+	{"!=", NOTEQ},					//not eq
+	{"&&", AND},					//and
+	{"\\|\\|", OR},					//or
+	{"!", '!'},					//not
+	{"\\(", '('},					//lb
+	{"\\)", ')'},					//rb
+	{"0[xX][0-9a-fA-F]+", HEX},			//hex
+	{"[0-9]+", DEC},				//dec
+	{"\\$[a-z]{2,3}", REG},				//reg
+	{"&", BITAND},					//bit and
+	{"\\|", BITOR},					//bit or
+	{"\\^", BITXOR},				//bit xor
+	{"[a-zA-Z_][a-zA-Z_0-9]*", VAR},		//variable
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
@@ -79,7 +100,13 @@ static bool make_token(char *e) {
 				 */
 
 				switch(rules[i].token_type) {
-					default: panic("please implement me");
+//<<<<<<< HEAD
+					case NOTYPE: break;
+					default:
+						tokens[nr_token].type = rules[i].token_type;
+						strncpy(tokens[nr_token].str, e + position - substr_len, substr_len);
+						tokens[nr_token].str[substr_len]='\0';
+						nr_token++;
 				}
 
 				break;
@@ -95,6 +122,187 @@ static bool make_token(char *e) {
 	return true; 
 }
 
+//<<<<<<< HEAD
+bool check_parenthess(int p, int q, bool *success){
+	if(tokens[p].type!='('||tokens[q].type!=')') return false;
+	
+	int cnt = 0;
+	int i = 0;
+	for(i = p; i<= q; i++){
+		if(tokens[i].type == '(') cnt++;
+		else if(tokens[i].type == ')'){
+			cnt--;
+			if(cnt < 0){
+			*success = false;
+			return false;
+			}
+			if(cnt == 0 && i != q) return false;
+		}
+	}
+	if(cnt != 0) { *success = false;  return false;}
+	return true;
+}
+
+int getPriority(int type){
+	switch (type){
+	case NOTEQ: return 0;
+	case EQ: return 0;
+	case OR: return 1;
+	case AND: return 2;
+	case BITOR: return 3;
+	case BITXOR: return 4;
+	case BITAND: return 4;
+	case '+': return 5;
+	case '-': return 5;
+	case '*': return 6;
+	case '/': return 6;
+	case '!': return 7;
+	case DER: return 7;
+	case NEG: return 7;
+	
+	default: return NOP;
+	}
+}
+
+int dominant_operator(int p, int q){
+	int i, pos = 0;
+	int minn = 0x3f3f3f3f, lp = 0, rp = 0;
+	for(i = p; i <= q; i++){
+		if(tokens[i].type==DEC||tokens[i].type==HEX||tokens[i].type==REG) continue;
+		if(tokens[i].type == '('){
+			lp++;
+			continue;
+		}
+		if(tokens[i].type == ')'){
+			rp++;
+			continue;
+		}
+		if(lp > rp) continue;
+		else{
+			if(getPriority(tokens[i].type) < minn){
+				minn = getPriority(tokens[i].type);
+				pos = i;
+			}
+		}
+	}
+	return pos;
+}
+
+uint32_t eval(int p, int q, bool *success){
+	if(p > q) {
+		*success = false;
+		return 0;
+	}
+	else if(p == q){
+		uint32_t value = 0, i = 0;
+		if(tokens[p].type==HEX){
+			for (i = 2; i < strlen(tokens[p].str); i++){
+				int num = 0;
+				char ch = tokens[p].str[i];
+				if(ch<='f'&&ch>='a') num = ch - 'a' + 10;
+				else if(ch<='F'&&ch>='A') num = ch - 'A' + 10;
+				else num = ch - '0';
+				value = value * 16 + num;
+			}
+		}
+		else if(tokens[p].type==DEC){
+			for(i=0;i<strlen(tokens[p].str);i++){
+				char ch = tokens[p].str[i];
+				value = value * 10 + ch - '0';
+			}
+		}
+		/*else if(tokens[p].type == VAR){
+			value = 0;
+		}*/
+		else if(tokens[p].type == REG){
+			if(strcmp(tokens[p].str+1,"eax")==0) value = cpu.eax;
+			else if(strcmp(tokens[p].str+1,"ecx")==0) value = cpu.ecx;
+			else if(strcmp(tokens[p].str+1,"edx")==0) value = cpu.edx;
+			else if(strcmp(tokens[p].str+1,"ebx")==0) value = cpu.ebx;
+			else if(strcmp(tokens[p].str+1,"esp")==0) value = cpu.esp;
+			else if(strcmp(tokens[p].str+1,"ebp")==0) value = cpu.ebp;
+			else if(strcmp(tokens[p].str+1,"esi")==0) value = cpu.esi;
+			else if(strcmp(tokens[p].str+1,"edi")==0) value = cpu.edi;
+			else if(strcmp(tokens[p].str+1,"eip")==0) value = cpu.eip;
+			else{
+				*success = false;
+				return 0;
+			}
+		}
+		else{
+			*success = false;
+			return 0;
+		}		
+		return value;
+	}
+	else if(check_parenthess(p, q, success)){
+		return eval(p + 1,q - 1,success);
+	}
+	else if(*success == false){
+		printf("wrong expression!\n");
+		return 0;
+	}
+	else{
+		int op = dominant_operator(p,q);
+		if(op > p){
+			int val1 = eval(p, op - 1, success);
+			int val2 = eval(op + 1, q, success);
+			switch(tokens[op].type){
+				case '+': return val1 + val2;
+				case '-': return val1 - val2;
+				case '*': return val1 * val2;
+				case '/': return val1 / val2;
+				case EQ: return val1 == val2;
+				case NOTEQ: return val1 != val2;
+				case AND: return val1 && val2;
+				case OR: return val1 || val2;
+				case BITAND: return val1 & val2;
+				case BITOR: return val1 | val2;
+				case BITXOR: return val1 ^ val2;
+				default: assert(0);
+			}
+		}
+		else if(op == p){
+			uint32_t val2 = eval(op + 1, q, success);
+			int i =0, res = 0;
+			switch (tokens[op].type){
+			case NEG: return -1*val2;
+			case DER:	
+				for(i = op; i < q; i++){
+					if(tokens[i].type == DEC){
+						sscanf(tokens[op + 1].str,"%x",&res);
+						return lnaddr_read(res, 4);
+					}
+					if(tokens[i].type == HEX){
+						int j = 0;
+						for(j = 2; j < strlen(tokens[i].str); j++){
+							int num = 0;
+							char ch = tokens[i].str[j];
+							if(ch<='f'&&ch>='a') num = ch - 'a' + 10;
+							else if(ch<='F'&&ch>='A') num = ch - 'A' + 10;
+							else num = ch - '0';
+							res = res * 16 + num;
+						}
+
+					}
+				}
+				return lnaddr_read(val2, 4);
+			case '!': return !(val2);
+			default: assert(0);
+			}
+		}
+		else{
+			printf("wrong expressiong!\n");
+			*success = false;
+			return 0;
+		}
+		
+	}
+	*success = false;
+	printf("wrong expression!\n");
+	return 0;																																							
+}
+
 uint32_t expr(char *e, bool *success) {
 	if(!make_token(e)) {
 		*success = false;
@@ -102,7 +310,21 @@ uint32_t expr(char *e, bool *success) {
 	}
 
 	/* TODO: Insert codes to evaluate the expression. */
+	int i = 0;
+	for(i = 0; i < nr_token; i++){
+		if(tokens[i].type == '-' && (i == 0 || (tokens[i -1].type != DEC && tokens[i - 1].type != REG && tokens[i - 1].type != 
+		HEX && tokens[i - 1].type != ')'))) tokens[i].type = NEG;
+		else if(tokens[i].type == '*' && (i == 0 || (tokens[i -1].type != DEC && tokens[i - 1].type != REG && tokens[i - 1].type != 
+		HEX && tokens[i - 1].type != ')'))) tokens[i].type = DER;
+	}
+	bool success_expression = true;
+	uint32_t res = eval(0, nr_token - 1, &success_expression);
+	if(success_expression){
+		*success = true;
+		return res;
+	}
 	panic("please implement me");
 	return 0;
 }
+
 
