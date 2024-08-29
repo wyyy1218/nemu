@@ -72,11 +72,13 @@ static int cmd_x(char *args){
 		    printf("%08x ",lnaddr_read(address,4));
 		    address+=4;
 		    count++;
-		}else if(count == 4) {
+		}
+		if(count == 4) {
 			count = 0;
 			printf("\n");
 		}
 	}
+	printf("\n");
 	return 0;
 }
 
