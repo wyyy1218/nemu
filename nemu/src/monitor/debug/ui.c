@@ -59,17 +59,26 @@ static int cmd_info(char *args){
 }
 
 static int cmd_x(char *args){
-    if (args == NULL) {
-        printf("Wrong Command!\n");
-        return 0;
-    }
-	int num,exprs;
-	sscanf(args,"%d%x",&num,&exprs);
-	int i;
-	for (i = 0;i < num;i ++){
-		printf("0x%8x  0x%x\n",exprs + i*32,swaddr_read(exprs + i * 32,32));
+	char* l = strtok(NULL," ");
+	char* add = strtok(NULL," ");
+	int len = 0;
+	uint32_t address = 0;
+	sscanf(l,"%d",&len);
+	sscanf(add,"%x",&address);
+	int i = 0;
+	int cnt = 0;
+	for(i=0; i < len; i++){
+		if(cnt == 0) printf("0x%x:  ",address);		
+		printf("%08x ",lnaddr_read(address,4));
+		address+=4;
+		cnt++;
+		if(cnt == 4) {
+			cnt = 0;
+			printf("\n");
+		}
 	}
-    return 0;
+	printf("\n");
+	return 0;
 }
 
 
