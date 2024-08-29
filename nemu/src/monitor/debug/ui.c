@@ -68,11 +68,10 @@ static int cmd_x(char *args){
 	int count = 0;
 	for(int i=0; i < len; i++){
 		if(count == 0){
-			printf("0x%x:  ",address);		
-		    printf("%08x ",lnaddr_read(address,4));
-		    address+=4;
-		    count++;
-		}
+			printf("0x%x:  ",address);}		
+		printf("%08x ",lnaddr_read(address,4));
+		address+=4;
+		count++;
 		if(count == 4) {
 			count = 0;
 			printf("\n");
