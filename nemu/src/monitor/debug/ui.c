@@ -78,6 +78,23 @@ static int cmd_x(char *args){
 	return 0;
 }
 
+static int cmd_p(char *args){
+	if(args == NULL){
+		printf("please input the correct argument\n");
+		return 0;
+	}
+	bool success = true;
+	uint32_t res = expr(args, &success);
+	if(success == false){
+		printf("incorrect expression!\n");
+		return 0;
+	}
+	else{
+		printf("%s = %d  \t0x%08x\n",args,res,res);
+		return 0;
+	}
+}
+
 static struct {
 	char *name;
 	char *description;
@@ -89,7 +106,7 @@ static struct {
 	{"si","The program pauses after executing N instructions step by step. When N is not given, the default is 1.",cmd_si},
 	{"info","Print register status. Print watchpoint information.",cmd_info},
     {"x","Calculate the value of expression EXPR.",cmd_x},
-	{"p","Calculate the value of expression EXPR."}
+	{"p","Calculate the value of expression EXPR.",cmd_p}
 	/* TODO: Add more commands */
 
 };
