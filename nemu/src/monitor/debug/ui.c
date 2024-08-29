@@ -90,7 +90,7 @@ static int cmd_p(char *args){
 		return 0;
 	}
 	else{
-		printf("%s = %d  \t0x%08x\n",args,res,res);
+		printf("0x%08x(%d)\n",res,res);
 		return 0;
 	}
 }
