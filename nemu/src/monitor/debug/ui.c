@@ -68,7 +68,7 @@ static int cmd_x(char *args){
     for(int i = 0 ; i < len ; i ++)
     {
         printf("0x%8x\n",swaddr_read(addr,32));
-        addr = addr + 4;
+        addr = addr + 32;
     }
     return 0;
 }
