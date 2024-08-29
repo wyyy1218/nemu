@@ -62,7 +62,7 @@ static int cmd_x(char *args){
 	int n,expr;
 	sscanf(args,"%d%x",&n,&expr);
 	for(int i=0;i<n;i++){
-		printf("0x%8x  0x%x\n",expr + i*32,swaddr_read(expr + i * 32,32));
+		printf("0x%8x  0x%8x\n",expr + i*32,swaddr_read(expr + i * 32,32));
 	}
 	return 0;
 }
