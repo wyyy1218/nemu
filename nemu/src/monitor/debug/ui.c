@@ -59,13 +59,20 @@ static int cmd_info(char *args){
 }
 
 static int cmd_x(char *args){
-	int n,expr;
-	sscanf(args,"%d%x",&n,&expr);
-	for(int i=0;i<n;i++){
-		printf("0x%8x  0x%8x\n",expr + i*32,swaddr_read(expr + i * 32,32));
-	}
-	return 0;
+    char* n = strtok(args," ");
+    char* baseaddr = strtok(NULL," ");
+    int len = 0;
+    swaddr_t addr = 0;
+    sscanf(n, "%d", &len);
+    sscanf(baseaddr,"%x", &addr);
+    for(int i = 0 ; i < len ; i ++)
+    {
+        printf("%x\n",swaddr_read(addr,4));//addr len
+        addr = addr + 4;
+    }
+    return 0;
 }
+
 
 static struct {
 	char *name;
