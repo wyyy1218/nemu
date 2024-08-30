@@ -84,9 +84,39 @@ static bool make_token(char *e) {
 				 * to record the token in the array `tokens'. For certain types
 				 * of tokens, some extra actions should be performed.
 				 */
-
+                Token tmp_token;
 				switch(rules[i].token_type) {
 					default: panic("please implement me");
+					case 256:
+					    break;
+					case '+':
+					    tmp_token.type = '+';
+                        tokens[nr_token ++] = tmp_token;
+					    break;
+					case '-':
+					    tmp_token.type = '-';
+                        tokens[nr_token ++] = tmp_token;
+					    break;
+					case '*':
+					    tmp_token.type = '*';
+                        tokens[nr_token ++] = tmp_token;
+					    break;
+					case '/':
+					    tmp_token.type = '/';
+                        tokens[nr_token ++] = tmp_token;
+					    break;
+					case 1:
+					    tmp_token.type = 1;
+                        tokens[nr_token ++] = tmp_token;
+					    break;
+					case 2:
+					    tmp_token.type = 2;
+                        tokens[nr_token ++] = tmp_token;
+					    break;
+					case 3:
+					    tmp_token.type = 3;
+                        tokens[nr_token ++] = tmp_token;
+					    break;
 				}
 
 				break;
