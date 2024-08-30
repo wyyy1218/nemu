@@ -5,7 +5,15 @@
  */
 #include <sys/types.h>
 #include <regex.h>
+#include <stdlib.h>
 
+int max(int a,int b){
+	if(a>b){
+		return a;
+	}else{
+		return b;
+	}
+}
 enum {
 	NOTYPE = 256, 
 	EQ=1,
@@ -130,6 +138,88 @@ static bool make_token(char *e) {
 	}
 
 	return true; 
+}
+
+bool check_parentheses(int p, int q)
+{
+    if(tokens[p].type != '('  || tokens[q].type != ')')
+        return false;
+    int l = p , r = q;
+    while(l < r)
+    {
+        if(tokens[l].type == '('){
+            if(tokens[r].type == ')')
+            {
+                l ++ , r --;
+                continue;
+            }
+
+            else
+                r --;
+        }
+        else if(tokens[l].type == ')')
+            return false;
+        else l ++;
+    }
+    return true;
+}
+
+uint32_t eval(int p, int q) {
+    if (p > q) {
+        assert(0);
+        return -1;
+    }
+    else if (p == q) {
+        return atoi(tokens[p].str);
+    }
+    else if (check_parentheses(p, q) == true) {
+        return eval(p + 1, q - 1);
+    }
+	else {
+        int op = -1;
+        bool flag = false;
+        for(int i = p ; i <= q ; i ++)
+        {
+            if(tokens[i].type == '(')
+            {
+                while(tokens[i].type != ')')
+                    i ++;
+            }
+            if(!flag && tokens[i].type == 4){
+                flag = true;
+                op = max(op,i);
+            }
+            if(!flag && (tokens[i].type == '+' || tokens[i].type == '-')){
+                flag = true;
+                op = max(op, i);
+            }
+            if(!flag && (tokens[i].type == '*' || tokens[i].type == '/') ){
+                op = max(op, i);
+            }
+        }
+
+        int  op_type = tokens[op].type;
+
+        uint32_t  val1 = eval(p, op - 1);
+        uint32_t  val2 = eval(op + 1, q);
+
+        switch (op_type) {
+            case '+':
+                return val1 + val2;
+            case '-':
+                return val1 - val2;
+            case '*':
+                return val1 * val2;
+            case '/':
+                if(val2 == 0){//printf("division can't zero;\n");
+                    return 0;
+                }
+                return val1 / val2;
+            default:
+                printf("No Op type.");
+                assert(0);
+        }
+    }
 }
 
 uint32_t expr(char *e, bool *success) {
