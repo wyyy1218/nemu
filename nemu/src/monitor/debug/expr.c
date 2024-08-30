@@ -263,7 +263,21 @@ uint32_t eval(int p, int q) {
                 while(tokens[i].type != ')')
                     i ++;
             }
-            if(!flag && tokens[i].type == 4){
+            if(!flag && tokens[i].type == 1){
+                flag = true;
+                op = max(op,i);
+            }
+			if(!flag && tokens[i].type == 7){
+                flag = true;
+                op = max(op,i);
+            }
+
+            if(!flag && tokens[i].type == 8){
+				flag = true;
+                op = max(op,i);
+            }
+
+            if(!flag && tokens[i].type == 9){
                 flag = true;
                 op = max(op,i);
             }
@@ -293,6 +307,14 @@ uint32_t eval(int p, int q) {
                     return 0;
                 }
                 return val1 / val2;
+			case 1:
+                return val1 == val2;
+            case 9:
+                return val1 != val2;
+            case 7:
+                return val1 || val2;
+            case 8:
+                return val1 && val2;
             default:
                 printf("No Op type.");
                 assert(0);
