@@ -19,6 +19,12 @@ enum {
 	EQ=1,
 	LB=2,
     RB=3,
+	RESGISTER = 4,
+	HEX = 5,
+	NUM = 6,
+	OR = 7,
+	AND = 8,
+
 	/* TODO: Add more token types */
 
 };
@@ -40,6 +46,12 @@ static struct rule {
     {"\\/", '/'},                   // div
 	{"\\(", LB},
     {"\\)", RB},
+	{"\\$[a-zA-Z]*[0-9]*", RESGISTER},
+    {"0[xX][0-9a-fA-F]+", HEX},
+    {"[0-9]*", NUM},
+	{"\\|\\|", OR},      
+    {"\\&\\&", AND},
+    {"\\!", '!'},
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
@@ -70,6 +82,35 @@ typedef struct token {
 
 Token tokens[32];
 int nr_token;
+int cti(char s[]){
+    int res = 0;
+    for (int i = 0; s[i] != '\0'; i++) { 
+        res = res * 10 + (s[i] - '0');
+    }
+    return res;
+}
+void itc(int x, char str[]){
+     int index = 0;   
+    if (x == 0) {    
+        str[index++] = '0';
+        str[index] = '\0';
+        return;
+    }
+    if (x < 0) {
+        str[index++] = '-';
+        x = -x;  
+    }
+    while (x > 0) {
+        str[index++] = (x % 10) + '0';   
+        x /= 10;                          
+    }
+    str[index] = '\0';  
+    for (int i = 0; i < index / 2; i++) {
+        char temp = str[i];
+        str[i] = str[index - i - 1];
+        str[index - i - 1] = temp;
+    }
+}
 
 static bool make_token(char *e) {
 	int position = 0;
@@ -138,6 +179,7 @@ static bool make_token(char *e) {
 	}
 
 	return true; 
+
 }
 
 bool check_parentheses(int p, int q)
