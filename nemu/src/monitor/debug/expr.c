@@ -24,6 +24,7 @@ enum {
 	NUM = 6,
 	OR = 7,
 	AND = 8,
+	NEQ =9,
     MINUS,
 	POINTER,
 	/* TODO: Add more token types */
@@ -42,6 +43,7 @@ static struct rule {
 	{" +",	NOTYPE},				// spaces
 	{"\\+", '+'},					// plus
 	{"==", EQ},						// equal
+	{"!=", NEQ},
 	{"\\-", '-'},                   // sub
     {"\\*", '*'},                   // mul
     {"\\/", '/'},                   // div
@@ -155,10 +157,15 @@ static bool make_token(char *e) {
 					    tmp_token.type = '/';
                         tokens[nr_token ++] = tmp_token;
 					    break;
-					case 1:
-					    tmp_token.type = '=';
+					case '!':
+					    tmp_token.type = '!';
                         tokens[nr_token ++] = tmp_token;
 					    break;
+					case 1:
+                        tokens[nr_token].type = 1;
+                        strcpy(tokens[nr_token].str, "==");
+                        nr_token++;
+                        break;
 					case 2:
 					    tmp_token.type = '(';
                         tokens[nr_token ++] = tmp_token;
@@ -167,8 +174,36 @@ static bool make_token(char *e) {
 					    tmp_token.type = ')';
                         tokens[nr_token ++] = tmp_token;
 					    break;
+					case 4:  
+                        tokens[nr_token].type = 4;
+                        strncpy(tokens[nr_token].str, &e[position - substr_len], substr_len);
+                        nr_token ++;
+                        break;
+                    case 5: 
+                        tokens[nr_token].type = 5;
+                        strncpy(tokens[nr_token].str, &e[position - substr_len], substr_len);
+                        nr_token ++;
+                        break;
+                    case 6: 
+                        tokens[nr_token].type = 6;
+                        strncpy(tokens[nr_token].str, &e[position - substr_len], substr_len);
+                        nr_token ++;
+                        break;
+					case 7:
+                        tokens[nr_token].type = 7;
+                        strcpy(tokens[nr_token].str, "||");
+                        nr_token++;
+                        break;
+                    case 8:
+                        tokens[nr_token].type = 8;
+                        strcpy(tokens[nr_token].str, "&&");
+                        nr_token++;
+                        break;
+					case 9:
+                        tokens[nr_token].type = 9;
+                        strcpy(tokens[nr_token].str, "!=");
+                        nr_token++;
 				}
-
 				break;
 			}
 		}
