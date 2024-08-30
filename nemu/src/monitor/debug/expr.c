@@ -19,12 +19,13 @@ enum {
 	EQ=1,
 	LB=2,
     RB=3,
-	RESGISTER = 4,
+	REGISTER = 4,
 	HEX = 5,
 	NUM = 6,
 	OR = 7,
 	AND = 8,
-
+    MINUS,
+	POINTER,
 	/* TODO: Add more token types */
 
 };
@@ -46,7 +47,7 @@ static struct rule {
     {"\\/", '/'},                   // div
 	{"\\(", LB},
     {"\\)", RB},
-	{"\\$[a-zA-Z]*[0-9]*", RESGISTER},
+	{"\\$[a-zA-Z]*[0-9]*", REGISTER},
     {"0[xX][0-9a-fA-F]+", HEX},
     {"[0-9]*", NUM},
 	{"\\|\\|", OR},      
@@ -270,6 +271,25 @@ uint32_t expr(char *e, bool *success) {
 		return 0;
 	}
 
+int i, brack = 0;
+	for (i = 0; i < nr_token ; i++) {
+		if (tokens[i].type == '(') brack ++;
+		if (tokens[i].type == ')') brack --;
+		if (brack < 0) {
+			*success = false;
+			return 0;
+		}
+		if (tokens[i].type == '-' && (i == 0 || (tokens[i - 1].type != ')' && tokens[i - 1].type != NUM && tokens[i - 1].type != HEX&& tokens[i - 1].type != REGISTER))) {
+			tokens[i].type = MINUS;
+		}
+		if (tokens[i].type == '*' && (i == 0 || (tokens[i - 1].type != ')' && tokens[i - 1].type != NUM && tokens[i - 1].type != HEX && tokens[i - 1].type != REGISTER))) {
+			tokens[i].type = POINTER;
+		}
+	}
+	if (brack != 0) {
+		*success = false;
+		return 0;
+	}
 	/* TODO: Insert codes to evaluate the expression. */
 	panic("please implement me");
 	return 0;
