@@ -106,15 +106,15 @@ static bool make_token(char *e) {
                         tokens[nr_token ++] = tmp_token;
 					    break;
 					case 1:
-					    tmp_token.type = 1;
+					    tmp_token.type = '=';
                         tokens[nr_token ++] = tmp_token;
 					    break;
 					case 2:
-					    tmp_token.type = 2;
+					    tmp_token.type = '(';
                         tokens[nr_token ++] = tmp_token;
 					    break;
 					case 3:
-					    tmp_token.type = 3;
+					    tmp_token.type = ')';
                         tokens[nr_token ++] = tmp_token;
 					    break;
 				}
