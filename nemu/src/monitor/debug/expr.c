@@ -327,8 +327,7 @@ uint32_t expr(char *e, bool *success) {
 		*success = false;
 		return 0;
 	}
-
-int i, brack = 0;
+	int i, brack = 0;
 	for (i = 0; i < nr_token ; i++) {
 		if (tokens[i].type == '(') brack ++;
 		if (tokens[i].type == ')') brack --;
@@ -351,6 +350,8 @@ int i, brack = 0;
 	//panic("please implement me");
 	return 0;
 }
+
+
 
 
 
