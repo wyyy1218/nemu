@@ -50,7 +50,7 @@ static struct rule {
 	{"\\(", LB},
     {"\\)", RB},
 	{"\\$[a-zA-z]+", REGISTER},
-    {"\\b0[xX][0-9a-fA-F]+\\", HEX},
+    {"\\b0[xX][0-9a-fA-F]+\\b", HEX},
     {"\\b[0-9]+\\b", NUM},
 	{"\\|\\|", OR},      
     {"\\&\\&", AND},
