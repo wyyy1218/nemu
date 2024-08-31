@@ -138,7 +138,6 @@ static bool make_token(char *e) {
 				 */
                 Token tmp_token;
 				switch(rules[i].token_type) {
-					default: panic("please implement me");
 					case 256:
 					    break;
 					case '+':
@@ -203,7 +202,11 @@ static bool make_token(char *e) {
                         tokens[nr_token].type = 9;
                         strcpy(tokens[nr_token].str, "!=");
                         nr_token++;
+                    default:
+                        printf("i = %d and No rules is com.\n", i);
+                        break;
 				}
+                substr_len = nr_token;
 				break;
 			}
 		}
