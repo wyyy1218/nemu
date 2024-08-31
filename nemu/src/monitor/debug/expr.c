@@ -249,14 +249,11 @@ uint32_t eval(int p, int q) {
     if (p > q) {
         assert(0);
         return -1;
-    }
-    else if (p == q) {
+    }else if (p == q) {
         return atoi(tokens[p].str);
-    }
-    else if (check_parentheses(p, q) == true) {
+    }else if (check_parentheses(p, q) == true) {
         return eval(p + 1, q - 1);
-    }
-	else {
+    }else {
         int op = -1;
         bool flag = false;
         for(int i = p ; i <= q ; i ++)
@@ -265,10 +262,6 @@ uint32_t eval(int p, int q) {
             {
                 while(tokens[i].type != ')')
                     i ++;
-            }
-            if(!flag && tokens[i].type == 1){
-                flag = true;
-                op = max(op,i);
             }
 			if(!flag && tokens[i].type == 7){
                 flag = true;
@@ -281,6 +274,10 @@ uint32_t eval(int p, int q) {
             }
 
             if(!flag && tokens[i].type == 9){
+                flag = true;
+                op = max(op,i);
+            }
+            if(!flag && tokens[i].type == 1){
                 flag = true;
                 op = max(op,i);
             }
