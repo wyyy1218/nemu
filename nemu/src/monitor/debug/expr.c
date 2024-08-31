@@ -85,35 +85,6 @@ typedef struct token {
 
 Token tokens[32];
 int nr_token;
-int cti(char s[]){
-    int res = 0;
-    for (int i = 0; s[i] != '\0'; i++) { 
-        res = res * 10 + (s[i] - '0');
-    }
-    return res;
-}
-void itc(int x, char str[]){
-     int index = 0;   
-    if (x == 0) {    
-        str[index++] = '0';
-        str[index] = '\0';
-        return;
-    }
-    if (x < 0) {
-        str[index++] = '-';
-        x = -x;  
-    }
-    while (x > 0) {
-        str[index++] = (x % 10) + '0';   
-        x /= 10;                          
-    }
-    str[index] = '\0';  
-    for (int i = 0; i < index / 2; i++) {
-        char temp = str[i];
-        str[i] = str[index - i - 1];
-        str[index - i - 1] = temp;
-    }
-}
 
 static bool make_token(char *e) {
 	int position = 0;
@@ -250,7 +221,39 @@ uint32_t eval(int p, int q) {
         assert(0);
         return -1;
     }else if (p == q) {
-        return atoi(tokens[p].str);
+        uint32_t num = 0;
+        if(tokens[p].type == NUM)
+            sscanf(tokens[p].str, "%d", &num);
+        else if (tokens[p].type == HEX)
+            sscanf(tokens[p].str, "%x", &num);
+        else if (tokens[p].type == REGISTER){
+            if(strlen(tokens[p].str) == 3){
+                int i;
+                for(i = R_EAX; i <= R_EDI; i++){
+                    if(strcmp(tokens[p].str, regsl[i]) == 0) {num = reg_l(i);  break;}
+                }
+                if( i > R_EDI && strcmp(tokens[p].str, "eip") == 0) num = cpu.eip;
+                    else Assert(1, "No such register, you may check for your spellings");
+            }
+            else if(strlen(tokens[p].str) == 2){
+                int i;
+                if(tokens[p].str[1] == 'x' || tokens[p].str[1] == 'i' || tokens[p].str[1] == 'p'){
+                    for(i = R_AX; i <= R_DI; i ++){
+                        if(strcmp(tokens[p].str, regsw[i]) == 0) {num = reg_w(i);  break;}
+                        else Assert(1, "No such register, you may check for your spellings");
+                    }
+                }
+                else if(tokens[p].str[1] == 'h' || tokens[p].str[1] == 'l'){
+                    for(i = R_AL; i <= R_BH; i ++){
+                        if(strcmp(tokens[p].str, regsb[i]) == 0) {num = reg_b(i);  break;}
+                        else Assert(1, "No such register, you may check for your spellings");
+                    }
+                }
+            }
+            else assert(1);
+        }
+        
+        return num;
     }else if (check_parentheses(p, q) == true) {
         return eval(p + 1, q - 1);
     }else {
