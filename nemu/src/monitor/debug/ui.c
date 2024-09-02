@@ -113,7 +113,7 @@ static int cmd_w(char *args){
 	}
 	wp-> value = res;
 	strcpy(wp->exp, args);
-	printf("watch point %d: %s\n",wp->NO,wp->exp);
+	printf("Set watchpoint %d: %s\n",wp->NO,wp->exp);
 	return 0;
 }
 
