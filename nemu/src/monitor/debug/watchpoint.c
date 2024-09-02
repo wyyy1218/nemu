@@ -1,6 +1,7 @@
 #include "monitor/watchpoint.h"
 #include "monitor/expr.h"
 #include "nemu.h"
+#include "cpu/reg.h"
 
 #define NR_WP 32
 
