@@ -126,26 +126,18 @@ static bool make_token(char *e) {
 
 bool check_parentheses(int p, int q)
 {
-    if(tokens[p].type != '('  || tokens[q].type != ')')
-        return false;
-    int l = p, r = q;
-    while(l < r)
-    {
-        if(tokens[l].type == '('){
-            if(tokens[r].type == ')')
-            {
-                l ++ , r --;
-                continue;
-            }
-
-            else
-                r --;
+     if(tokens[p].type == '(' && tokens[q].type == ')'){
+        int l = 0, r = 0;
+        for(int i=p+1; i < q; i ++){
+            if(tokens[i].type == '(') l ++;
+            if(tokens[i].type == ')') r ++;
+            if(r > l) return false;
         }
-        else if(tokens[l].type == ')')
-            return false;
-        else l ++;
+        
+        return true;
     }
-    return true;
+    
+    else return false;
 }
 
 uint32_t dom_op(int p, int q){
