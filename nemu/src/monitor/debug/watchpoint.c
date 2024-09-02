@@ -41,7 +41,7 @@ void free_wp(WP* wp) {
     WP** current = &head;
     while (*current) {
         if (*current == wp) {
-            *current = wp->next; // Bypass the node to be freed
+            *current = wp->next; 
             wp->next = free_;
             free_ = wp;
             return;
@@ -87,7 +87,7 @@ bool test_change() {
         uint32_t res = expr(p->exp, &success);
         if (res != p->value) {
             changed = true;
-            printf("Watchpoint %d at address 0x%08x, expr = %s\n", p->NO, cpu.eip, p->exp);
+            printf("Hint watchpoint %d at address 0x%08x, expr = %s\n", p->NO, cpu.eip, p->exp);
             printf("Old value = 0x%08x\n", p->value);
             printf("New value = 0x%08x\n", res);
         }
