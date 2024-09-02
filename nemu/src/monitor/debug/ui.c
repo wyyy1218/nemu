@@ -95,6 +95,43 @@ static int cmd_p(char *args){
 	}
 }
 
+static int cmd_w(char *args){
+	if (args == NULL){
+		printf("please input the correct argument\n");
+		return 0;
+	}
+	bool success = true;
+	uint32_t res = expr(args, &success);
+	if(success == false){
+		printf("incorrect expression!\n");
+		return 0;
+	}
+	WP* wp = new_wp();
+	if(wp == NULL){
+		printf("Add watchpoint failed\n");
+		return 0;
+	}
+	wp-> value = res;
+	strcpy(wp->exp, args);
+	printf("watch point %d: %s\n",wp->NO,wp->exp);
+	return 0;
+}
+
+static int cmd_d(char *args){
+	char *arg = strtok(NULL," ");
+	if(arg == NULL){
+		printf("please input the correct arguments");
+		return 0;
+	}
+	int num;
+	sscanf(arg,"%d",&num);
+	WP* target = find_target(num);
+	if(target != NULL){
+		free_wp(target);
+	}
+	return 0;
+}
+
 static struct {
 	char *name;
 	char *description;
@@ -107,6 +144,9 @@ static struct {
 	{"info","Print register status. Print watchpoint information.",cmd_info},
     {"x","Calculate the value of expression EXPR.",cmd_x},
 	{"p","Calculate the value of expression EXPR.",cmd_p},
+	{ "w", "Add watchpoint", cmd_w},
+	{ "watch", "Add watchpoint", cmd_w},
+	{ "d", "Delete watchpoint", cmd_d},
 	/* TODO: Add more commands */
 
 };

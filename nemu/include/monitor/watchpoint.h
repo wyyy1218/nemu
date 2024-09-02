@@ -6,13 +6,22 @@
 typedef struct watchpoint {
 	int NO;
 	struct watchpoint *next;
-	bool flag; 
-    char expr[100];
-    int new_value;
-    int old_value;
+	uint32_t value;
+	char exp[32];
 
 	/* TODO: Add more members if necessary */
 
 
 } WP;
+
+WP* new_wp();
+
+void free_wp(WP* wp);
+
+bool test_change();
+
+void info_w();
+
+WP* find_target(int n);
+
 #endif
