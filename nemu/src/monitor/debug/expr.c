@@ -34,8 +34,8 @@ static struct rule {
     {"\\*", '*',5},                   // mul
     {"\\/", '/',5},                   // div
     {"\\!", '!',6},
-	{"\\(", LB,7},
-    {"\\)", RB,7},
+	{"\\(", '(',7},
+    {"\\)", ')',7},
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
@@ -191,7 +191,7 @@ uint32_t eval(int p, int q) {
         }
         
         return num;
-    }else if (check_parentheses(p, q) == true) {
+    }else if (check_parentheses(p, q) == 1) {
         return eval(p + 1, q - 1);
     }else {
        uint32_t domop;
@@ -219,13 +219,13 @@ uint32_t eval(int p, int q) {
                 return val1 * val2;
             case '/':
                 return val1 / val2;
-            case 7:
+            case OR:
                 return val1 || val2;
-            case 8:
+            case AND:
                 return val1 && val2;
-			case 1:
+			case EQ:
                 return val1 == val2;
-            case 9:
+            case NEQ:
                 return val1 != val2;
             default:
                  Assert(1, "Wrong expression!");
