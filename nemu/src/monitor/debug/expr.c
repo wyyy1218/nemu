@@ -218,8 +218,8 @@ bool check_parentheses(int p, int q)
 
 uint32_t eval(int p, int q) {
     if (p > q) {
-        assert(0);
-        return -1;
+        Assert (p > p, "Wrong expression!\n"); 
+        return 0;
     }else if (p == q) {
         uint32_t num = 0;
         if(tokens[p].type == NUM)
