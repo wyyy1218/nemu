@@ -106,7 +106,7 @@ static struct {
 	{"si","The program pauses after executing N instructions step by step. When N is not given, the default is 1.",cmd_si},
 	{"info","Print register status. Print watchpoint information.",cmd_info},
     {"x","Calculate the value of expression EXPR.",cmd_x},
-	{"p","Calculate the value of expression EXPR.",cmd_p}
+	{"p","Calculate the value of expression EXPR.",cmd_p},
 	/* TODO: Add more commands */
 
 };
