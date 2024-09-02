@@ -6,27 +6,8 @@
 #include <sys/types.h>
 #include <regex.h>
 #include <stdlib.h>
-
-int max(int a,int b){
-	if(a>b){
-		return a;
-	}else{
-		return b;
-	}
-}
 enum {
-	NOTYPE = 256, 
-	EQ=1,
-	LB=2,
-    RB=3,
-	REGISTER = 4,
-	HEX = 5,
-	NUM = 6,
-	OR = 7,
-	AND = 8,
-	NEQ =9,
-    MINUS,
-	POINTER,
+	NOTYPE = 256,EQ,LB,RB,REGISTER,HEX,NUM,OR,AND,NEQ,MINUS,POINTER,
 	/* TODO: Add more token types */
 
 };
@@ -34,27 +15,27 @@ enum {
 static struct rule {
 	char *regex;
 	int token_type;
+    int priority;
 } rules[] = {
 
 	/* TODO: Add more rules.
 	 * Pay attention to the precedence level of different rules.
 	 */
-
-	{" +",	NOTYPE},				// spaces
-	{"\\+", '+'},					// plus
-	{"==", EQ},						// equal
-	{"!=", NEQ},
-	{"\\-", '-'},                   // sub
-    {"\\*", '*'},                   // mul
-    {"\\/", '/'},                   // div
-	{"\\(", LB},
-    {"\\)", RB},
-	{"\\$[a-zA-z]+", REGISTER},
-    {"\\b0[xX][0-9a-fA-F]+\\b", HEX},
-    {"\\b[0-9]+\\b", NUM},
-	{"\\|\\|", OR},      
-    {"\\&\\&", AND},
-    {"\\!", '!'},
+    {"\\$[a-zA-z]+", REGISTER,0},
+    {"\\b0[xX][0-9a-fA-F]+\\b", HEX,0},
+    {"\\b[0-9]+\\b", NUM,0},
+	{" +",	NOTYPE,0},				// spaces
+    {"\\|\\|", OR,1},      
+    {"\\&\\&", AND,2},
+    {"==", EQ,3},						// equal
+	{"!=", NEQ,3},
+	{"\\+", '+',4},					// plus
+	{"\\-", '-',4},                   // sub
+    {"\\*", '*',5},                   // mul
+    {"\\/", '/',5},                   // div
+    {"\\!", '!',6},
+	{"\\(", LB,7},
+    {"\\)", RB,7},
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
@@ -81,6 +62,7 @@ void init_regex() {
 typedef struct token {
 	int type;
 	char str[32];
+    int priority;
 } Token;
 
 Token tokens[32];
@@ -97,89 +79,39 @@ static bool make_token(char *e) {
 		/* Try all rules one by one. */
 		for(i = 0; i < NR_REGEX; i ++) {
 			if(regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
-				//char *substr_start = e + position;
+				char *substr_start = e + position;
 				int substr_len = pmatch.rm_eo;
 
 				//Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s", i, rules[i].regex, position, substr_len, substr_len, substr_start);
-				position += substr_len;
+				//position += substr_len;
 
 				/* TODO: Now a new token is recognized with rules[i]. Add codes
 				 * to record the token in the array `tokens'. For certain types
 				 * of tokens, some extra actions should be performed.
 				 */
-                Token tmp_token;
 				switch(rules[i].token_type) {
 					case 256:
 					    break;
-					case '+':
-					    tmp_token.type = '+';
-                        tokens[nr_token ++] = tmp_token;
-					    break;
-					case '-':
-					    tmp_token.type = '-';
-                        tokens[nr_token ++] = tmp_token;
-					    break;
-					case '*':
-					    tmp_token.type = '*';
-                        tokens[nr_token ++] = tmp_token;
-					    break;
-					case '/':
-					    tmp_token.type = '/';
-                        tokens[nr_token ++] = tmp_token;
-					    break;
-					case '!':
-					    tmp_token.type = '!';
-                        tokens[nr_token ++] = tmp_token;
-					    break;
-					case 1:
-                        tokens[nr_token].type = 1;
-                        strcpy(tokens[nr_token].str, "==");
-                        nr_token++;
-                        break;
-					case 2:
-					    tmp_token.type = '(';
-                        tokens[nr_token ++] = tmp_token;
-					    break;
-					case 3:
-					    tmp_token.type = ')';
-                        tokens[nr_token ++] = tmp_token;
-					    break;
-					case 4:  
-                        tokens[nr_token].type = 4;
-                        strncpy(tokens[nr_token].str, &e[position - substr_len], substr_len);
+					case REGISTER: {
+                        tokens[nr_token].type = rules[i].token_type;
+                        tokens[nr_token].priority = rules[i].priority;
+                        strncpy(tokens[nr_token].str, substr_start + 1, substr_len - 1);
+                        tokens[nr_token].str[substr_len-1] = '\0';
                         nr_token ++;
                         break;
-                    case 5: 
-                        tokens[nr_token].type = 5;
-                        strncpy(tokens[nr_token].str, &e[position - substr_len], substr_len);
+                    } 
+                    default:{
+                        tokens[nr_token].type = rules[i].token_type;
+                        tokens[nr_token].priority = rules[i].priority;
+                        strncpy(tokens[nr_token].str, substr_start, substr_len);
+                        tokens[nr_token].str[substr_len] = '\0';
                         nr_token ++;
                         break;
-                    case 6: 
-                        tokens[nr_token].type = 6;
-                        strncpy(tokens[nr_token].str, &e[position - substr_len], substr_len);
-                        nr_token ++;
-                        break;
-                    case 9:
-                        tokens[nr_token].type = 9;
-                        strcpy(tokens[nr_token].str, "!=");
-                        nr_token++;
-					case 7:
-                        tokens[nr_token].type = 7;
-                        strcpy(tokens[nr_token].str, "||");
-                        nr_token++;
-                        break;
-                    case 8:
-                        tokens[nr_token].type = 8;
-                        strcpy(tokens[nr_token].str, "&&");
-                        nr_token++;
-                        break;
-                    default:
-                        printf("i = %d and No rules is com.\n", i);
-                        break;
-				}
-                substr_len = nr_token;
-				break;
-			}
+                    } 
+                }
+                position += substr_len;
+                break;
+            }
 		}
 
 		if(i == NR_REGEX) {
@@ -196,7 +128,7 @@ bool check_parentheses(int p, int q)
 {
     if(tokens[p].type != '('  || tokens[q].type != ')')
         return false;
-    int l = p , r = q;
+    int l = p, r = q;
     while(l < r)
     {
         if(tokens[l].type == '('){
@@ -214,6 +146,33 @@ bool check_parentheses(int p, int q)
         else l ++;
     }
     return true;
+}
+
+uint32_t dom_op(int p, int q){
+    int domop = p;
+    int min_priority = 10;
+    for(int i = p; i <= q; i ++){
+        if (tokens[i].type == NUM || tokens[i].type == HEX || tokens[i].type == REGISTER)
+                    continue;
+        int count = 0;
+        bool key = true;
+        for (int j = i - 1; j >= p ;j --){
+            if (tokens[j].type == '(' && !count){
+                key = false;
+                break;
+            }if (tokens[j].type == '('){
+                count --;
+            }if (tokens[j].type == ')'){
+                count ++;
+            }
+        }
+            if (!key)continue;
+            if (tokens[i].priority <= min_priority){
+                min_priority = tokens[i].priority;
+                domop = i;}
+    }
+    
+    return domop;
 }
 
 uint32_t eval(int p, int q) {
@@ -243,48 +202,23 @@ uint32_t eval(int p, int q) {
     }else if (check_parentheses(p, q) == true) {
         return eval(p + 1, q - 1);
     }else {
-        int op = -1;
-        bool flag = false;
-        for(int i = p ; i <= q ; i ++)
-        {
-            if(tokens[i].type == '(')
-            {
-                while(tokens[i].type != ')')
-                    i ++;
-            }
-			if(!flag && tokens[i].type == 7){
-                flag = true;
-                op = max(op,i);
-            }
-
-            if(!flag && tokens[i].type == 8){
-				flag = true;
-                op = max(op,i);
-            }
-
-            if(!flag && tokens[i].type == 9){
-                flag = true;
-                op = max(op,i);
-            }
-            if(!flag && tokens[i].type == 1){
-                flag = true;
-                op = max(op,i);
-            }
-            if(!flag && (tokens[i].type == '+' || tokens[i].type == '-')){
-                flag = true;
-                op = max(op, i);
-            }
-            if(!flag && (tokens[i].type == '*' || tokens[i].type == '/') ){
-                op = max(op, i);
+       uint32_t domop;
+        domop = dom_op(p, q);
+        if(domop == p || tokens[domop].type == MINUS || tokens[domop].type == POINTER
+                || tokens[domop].type == '!'){
+            int val;
+            val = eval(p + 1, q);
+            switch (tokens[domop].type) {
+                case MINUS: return -val;
+                case POINTER: return swaddr_read(val, 4);
+                case '!': return !val;
+                default: Assert(1, "Wrong expression!");
             }
         }
+        uint32_t  val1 = eval(p, domop - 1);
+        uint32_t  val2 = eval(domop + 1, q);
 
-        int  op_type = tokens[op].type;
-
-        uint32_t  val1 = eval(p, op - 1);
-        uint32_t  val2 = eval(op + 1, q);
-
-        switch (op_type) {
+        switch (tokens[domop].type) {
             case '+':
                 return val1 + val2;
             case '-':
@@ -292,23 +226,20 @@ uint32_t eval(int p, int q) {
             case '*':
                 return val1 * val2;
             case '/':
-                if(val2 == 0){//printf("division can't zero;\n");
-                    return 0;
-                }
                 return val1 / val2;
-			case 1:
-                return val1 == val2;
-            case 9:
-                return val1 != val2;
             case 7:
                 return val1 || val2;
             case 8:
                 return val1 && val2;
+			case 1:
+                return val1 == val2;
+            case 9:
+                return val1 != val2;
             default:
-                printf("No Op type.");
-                assert(0);
+                 Assert(1, "Wrong expression!");
         }
     }
+    return 0;
 }
 
 uint32_t expr(char *e, bool *success) {
@@ -316,28 +247,20 @@ uint32_t expr(char *e, bool *success) {
 		*success = false;
 		return 0;
 	}
-	int i, brack = 0;
-	for (i = 0; i < nr_token ; i++) {
-		if (tokens[i].type == '(') brack ++;
-		if (tokens[i].type == ')') brack --;
-		if (brack < 0) {
-			*success = false;
-			return 0;
-		}
-		if (tokens[i].type == '-' && (i == 0 || (tokens[i - 1].type != ')' && tokens[i - 1].type != NUM && tokens[i - 1].type != HEX&& tokens[i - 1].type != REGISTER))) {
-			tokens[i].type = MINUS;
-		}
-		if (tokens[i].type == '*' && (i == 0 || (tokens[i - 1].type != ')' && tokens[i - 1].type != NUM && tokens[i - 1].type != HEX && tokens[i - 1].type != REGISTER))) {
-			tokens[i].type = POINTER;
-		}
-	}
-	if (brack != 0) {
-		*success = false;
-		return 0;
-	}
+	 int i = 0;
+    for (i = 0;i < nr_token; i ++) {
+        if (tokens[i].type == '*' && (i == 0 || (tokens[i - 1].type != NUM && tokens[i - 1].type != HEX && tokens[i - 1].type != REGISTER && tokens[i - 1].type !=')'))) {
+            tokens[i].type = POINTER;
+                tokens[i].priority = 6;
+            }
+        if (tokens[i].type == '-' && (i == 0 || (tokens[i - 1].type != NUM && tokens[i - 1].type != HEX && tokens[i - 1].type != REGISTER && tokens[i - 1].type !=')'))) {
+                tokens[i].type = MINUS;
+                tokens[i].priority = 6;
+            }
+    }
+    *success = true;
 	/* TODO: Insert codes to evaluate the expression. */
 	//panic("please implement me");
-	*success = true;
 	 return eval(0, nr_token - 1);
 }
 
