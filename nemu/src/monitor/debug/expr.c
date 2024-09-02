@@ -7,7 +7,7 @@
 #include <regex.h>
 #include <stdlib.h>
 enum {
-	NOTYPE = 256,EQ,LB,RB,REGISTER,HEX,NUM,OR,AND,NEQ,MINUS,POINTER,
+	NOTYPE = 256,EQ,REGISTER,HEX,NUM,OR,AND,NEQ,MINUS,POINTER,
 	/* TODO: Add more token types */
 
 };
@@ -178,15 +178,35 @@ uint32_t eval(int p, int q) {
         else if (tokens[p].type == HEX)
             sscanf(tokens[p].str, "%x", &num);
         else if (tokens[p].type == REGISTER){
-            if(strcmp(tokens[p].str+1,"eax")==0) num = cpu.eax;
-			else if(strcmp(tokens[p].str+1,"ecx")==0) num = cpu.ecx;
-			else if(strcmp(tokens[p].str+1,"edx")==0) num = cpu.edx;
-			else if(strcmp(tokens[p].str+1,"ebx")==0) num = cpu.ebx;
-			else if(strcmp(tokens[p].str+1,"esp")==0) num = cpu.esp;
-			else if(strcmp(tokens[p].str+1,"ebp")==0) num = cpu.ebp;
-			else if(strcmp(tokens[p].str+1,"esi")==0) num = cpu.esi;
-			else if(strcmp(tokens[p].str+1,"edi")==0) num = cpu.edi;
-			else if(strcmp(tokens[p].str+1,"eip")==0) num = cpu.eip;
+            if(strlen(tokens[p].str) == 3){
+                int i;
+                for(i = R_EAX; i <= R_EDI; i++){
+                    if(strcmp(tokens[p].str, regsl[i]) == 0) {
+                        num = reg_l(i);  
+                        break;}
+                }
+                if( i > R_EDI && strcmp(tokens[p].str, "eip") == 0) num = cpu.eip;
+                    else Assert(1,"Wrong expression!");
+            }
+            else if(strlen(tokens[p].str) == 2){
+                int i;
+                if(tokens[p].str[1] == 'x' || tokens[p].str[1] == 'i' || tokens[p].str[1] == 'p'){
+                    for(i = R_AX; i <= R_DI; i ++){
+                        if(strcmp(tokens[p].str, regsw[i]) == 0) {
+                            num = reg_w(i);  
+                            break;}
+                        else Assert(1,"Wrong expression!");
+                    }
+                }
+                else if(tokens[p].str[1] == 'h' || tokens[p].str[1] == 'l'){
+                    for(i = R_AL; i <= R_BH; i ++){
+                        if(strcmp(tokens[p].str, regsb[i]) == 0) {
+                            num = reg_b(i);  
+                            break;}
+                        else Assert(1,"Wrong expression!");
+                    }
+                }
+            }
             else assert(1);
         }
         
