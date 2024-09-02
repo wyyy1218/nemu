@@ -271,7 +271,6 @@ uint32_t expr(char *e, bool *success) {
             }
     }
     *success = true;
-	/* TODO: Insert codes to evaluate the expression. */
 	//panic("please implement me");
 	 return eval(0, nr_token - 1);
 }
