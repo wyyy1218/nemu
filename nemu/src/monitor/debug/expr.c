@@ -159,6 +159,10 @@ static bool make_token(char *e) {
                         strncpy(tokens[nr_token].str, &e[position - substr_len], substr_len);
                         nr_token ++;
                         break;
+                    case 9:
+                        tokens[nr_token].type = 9;
+                        strcpy(tokens[nr_token].str, "!=");
+                        nr_token++;
 					case 7:
                         tokens[nr_token].type = 7;
                         strcpy(tokens[nr_token].str, "||");
@@ -169,10 +173,6 @@ static bool make_token(char *e) {
                         strcpy(tokens[nr_token].str, "&&");
                         nr_token++;
                         break;
-					case 9:
-                        tokens[nr_token].type = 9;
-                        strcpy(tokens[nr_token].str, "!=");
-                        nr_token++;
                     default:
                         printf("i = %d and No rules is com.\n", i);
                         break;
@@ -218,6 +218,7 @@ bool check_parentheses(int p, int q)
 
 uint32_t eval(int p, int q) {
     if (p > q) {
+        assert(0);
         return -1;
     }else if (p == q) {
         uint32_t num = 0;
