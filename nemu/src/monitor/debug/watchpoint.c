@@ -96,4 +96,4 @@ bool test_change() {
     return changed;
 }
 
-/* TODO: Implement the functionality of watchpoint */
+/* TODO: Implement functionality of watchpoint */

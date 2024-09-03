@@ -184,7 +184,7 @@ void ui_mainloop() {
 		char *str = rl_gets();
 		char *str_end = str + strlen(str);
 
-		/* extract the first token as the command */
+		/* extract first token as the command */
 		char *cmd = strtok(str, " ");
 		if(cmd == NULL) { continue; }
 
