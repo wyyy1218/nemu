@@ -100,13 +100,13 @@ static int cmd_p(char *args){
 
 static int cmd_w(char *args){
 	if (args == NULL){
-		printf("please input the correct argument\n");
+		printf("wrong expression\n");
 		return 0;
 	}
 	bool success = true;
 	uint32_t res = expr(args, &success);
 	if(success == false){
-		printf("incorrect expression!\n");
+		printf("wrong expression\n");
 		return 0;
 	}
 	WP* wp = new_wp();
@@ -123,12 +123,12 @@ static int cmd_w(char *args){
 static int cmd_d(char *args){
 	char *arg = strtok(NULL," ");
 	if(arg == NULL){
-		printf("please input the correct arguments");
+		printf("wrong expression");
 		return 0;
 	}
 	int num;
 	sscanf(arg,"%d",&num);
-	WP* target = find_target(num);
+	WP* target = search_watchpoint(num);
 	if(target != NULL){
 		free_wp(target);
 	}

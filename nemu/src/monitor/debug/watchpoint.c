@@ -63,7 +63,7 @@ void info_w() {
     }
 }
 
-WP* find_target(int n) {
+WP* search_watchpoint(int n) {
     if (n < 0 || n >= NR_WP) {
         printf("No such watchpoint!\n");
         return NULL;

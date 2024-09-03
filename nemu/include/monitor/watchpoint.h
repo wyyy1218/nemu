@@ -22,6 +22,6 @@ bool test_change();
 
 void info_w();
 
-WP* find_target(int n);
+WP* search_watchpoint(int n);
 
 #endif
