@@ -128,7 +128,8 @@ bool check_parentheses(int p, int q)
 {
      if(tokens[p].type == '(' && tokens[q].type == ')'){
         int l = 0, r = 0;
-        for(int i=p+1; i < q; i ++){
+        int i;
+        for(i=p+1; i < q; i ++){
             if(tokens[i].type == '(') l ++;
             if(tokens[i].type == ')') r ++;
             if(r > l) return false;
@@ -143,12 +144,14 @@ bool check_parentheses(int p, int q)
 uint32_t dom_op(int p, int q){
     int domop = p;
     int min_priority = 10;
-    for(int i = p; i <= q; i ++){
+    int i;
+    for(i = p; i <= q; i ++){
         if (tokens[i].type == NUM || tokens[i].type == HEX || tokens[i].type == REGISTER)
                     continue;
         int count = 0;
         bool key = true;
-        for (int j = i - 1; j >= p ;j --){
+        int j;
+        for (j = i - 1; j >= p ;j --){
             if (tokens[j].type == '(' && !count){
                 key = false;
                 break;
