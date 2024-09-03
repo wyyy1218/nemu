@@ -70,7 +70,9 @@ static int cmd_x(char *args){
 	sscanf(l,"%d",&len);
 	sscanf(add,"%x",&address);
 	int i;
-	for(i=0; i < len; i++){	
+	for(i=0; i < len; i++){
+		if(i%4 == 0){
+			printf("0x%x:  ",address);}		
 		printf("%08x ",lnaddr_read(address,4));
 		address+=4;
 		if((i+1)%4 == 0) {
