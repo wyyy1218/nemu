@@ -57,7 +57,7 @@ void info_w() {
         printf("No watch points now!\n");
     } else {
         while (p != NULL) {
-            printf("Watchpoint %d: %s = %d = 0x%08x\n", p->NO, p->exp, p->value, p->value);
+            printf("watch point %d : %s\t = %d \t 0x%08x\n", p->NO, p->exp, p->value, p->value);
             p = p->next;
         }
     }
