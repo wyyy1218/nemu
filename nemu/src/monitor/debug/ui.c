@@ -51,7 +51,8 @@ static int cmd_si(char *args){
 
 static int cmd_info(char *args){
 	if(strcmp(args,"r")==0){
-		 for(int i=R_EAX;i<=R_EDI;i++){
+		 int i;
+		 for(i=R_EAX;i<=R_EDI;i++){
 			printf("%s\t0x%08x\t%d\n", regsl[i],reg_l(i),reg_l(i));
 		 }
 		 printf("eip\t0x%08x\t%d\n",cpu.eip,cpu.eip);
@@ -68,9 +69,8 @@ static int cmd_x(char *args){
 	uint32_t address = 0;
 	sscanf(l,"%d",&len);
 	sscanf(add,"%x",&address);
-	for(int i=0; i < len; i++){
-		if(i%4 == 0){
-			printf("0x%x:  ",address);}		
+	int i;
+	for(i=0; i < len; i++){	
 		printf("%08x ",lnaddr_read(address,4));
 		address+=4;
 		if((i+1)%4 == 0) {
