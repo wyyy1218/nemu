@@ -49,18 +49,18 @@ static int cmd_si(char *args){
 	return 0;
 }
 
-static int cmd_info(char *args){
-	if(strcmp(args,"r")==0){
-		 int i;
-		 for(i=R_EAX;i<=R_EDI;i++){
-			printf("%s\t0x%08x\t%d\n", regsl[i],reg_l(i),reg_l(i));
-		 }
-		 printf("eip\t0x%08x\t%d\n",cpu.eip,cpu.eip);
-		 return 0;
-}else if(strcmp(args,"w")==0){
-	     info_w();}
-		 return 0;
+static int  cmd_info(char *args){
+	int i = 0;
+	if(args[0]=='r'){
+		for(i = 0; i < 8; i++)
+		printf("%s \t0x%08x \t%d\n",regsl[i],cpu.gpr[i]._32,cpu.gpr[i]._32);
+	printf("eip \t0x%08x \t%d\n",cpu.eip,cpu.eip);
 	}
+	else if(args[0] == 'w'){
+		info_w();
+	}
+	return 0;
+}
 
 static int cmd_x(char *args){
 	char* l = strtok(NULL," ");
@@ -118,7 +118,7 @@ static int cmd_w(char *args){
 	}
 	wp-> value = res;
 	strcpy(wp->exp, args);
-	printf("Set watchpoint %d: %s\n",wp->NO,wp->exp);
+	printf("watch point %d: %s\n",wp->NO,wp->exp);
 	return 0;
 }
 

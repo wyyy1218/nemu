@@ -23,32 +23,39 @@ void init_wp_pool() {
 WP* new_wp() {
     if (free_ == NULL) {
         printf("No more watch points!\n");
+        assert(0);
         return NULL;
-    }
-    
-    WP* newnode = free_;
-    free_ = free_->next;
-    newnode->next = head;
-    head = newnode;
-    return newnode;
+    }else{
+		WP* newnode = free_;
+		free_ = free_->next;
+		newnode->next = head;
+		head = newnode;
+		return newnode;
+	}
 }
 
-void free_wp(WP* wp) {
-    if (wp == NULL) {
-        printf("No such watch point!\n");
-        return;
-    }
-    WP** current = &head;
-    while (*current) {
-        if (*current == wp) {
-            *current = wp->next; 
-            wp->next = free_;
-            free_ = wp;
-            return;
-        }
-        current = &((*current)->next);
-    }
-    printf("The watch point is not in use.\n");
+void free_wp(WP* wp){
+	if(wp == NULL){
+		printf("no such watch point!\n");
+		return;
+	}
+	if(wp == head){
+		head = head -> next;
+		wp -> next = free_;
+		free_ = wp;
+	}
+	else{
+		WP* p = head;
+		while(p != NULL){
+			if(p -> next == wp){
+				p -> next = wp -> next;
+				wp->next = free_;
+				free_ = wp;
+				return;
+			}
+			p = p->next;
+		}
+	}
 }
 
 void info_w() {
@@ -71,6 +78,7 @@ WP* search_watchpoint(int n) {
     WP* p = head;
     while (p != NULL) {
         if (p->NO == n) {
+            printf("This watchpoint has been deleted successfully!\n");
             return p; 
         }
         p = p->next;
