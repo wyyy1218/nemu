@@ -21,6 +21,7 @@
 #include "control/jmp.h"
 #include "control/call.h"
 #include "control/return.h"
+#include "control/jcc.h"
 
 #include "logic/and.h"
 #include "logic/or.h"
