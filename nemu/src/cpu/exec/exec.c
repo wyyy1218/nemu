@@ -25,7 +25,7 @@ make_group(group1_b,
 /* 0x81 */
 make_group(group1_v,
 	add_i2rm_v, or_i2rm_v, inv, inv, 
-	and_i2rm_v, sub_si2rm_v, inv, cmp_i2rm_v)
+	and_i2rm_v, sub_i2rm_v, inv, cmp_i2rm_v)
 
 /* 0x83 */
 make_group(group1_sx_v,
@@ -79,7 +79,7 @@ make_group(group4,
 
 /* 0xff */
 make_group(group5,
-	inv, dec_rm_v,call_rm_v, inv, 
+	inv, dec_rm_v, call_rm_v, inv, 
 	jmp_rm_l, inv, push_rm_v, inv)
 
 make_group(group6,
@@ -91,7 +91,7 @@ make_group(group7,
 	inv, inv, inv, inv)
 
 
-/* TODO: Add more instructions!*/
+/* TODO: Add more instructions!!! */
 
 helper_fun opcode_table [256] = {
 /* 0x00 */	add_r2rm_b, add_r2rm_v, add_rm2r_b, add_rm2r_v,
@@ -109,7 +109,7 @@ helper_fun opcode_table [256] = {
 /* 0x30 */	inv, xor_r2rm_v, inv, inv,
 /* 0x34 */	inv, inv, inv, inv,
 /* 0x38 */	cmp_r2rm_b, cmp_r2rm_v, cmp_rm2r_b, cmp_rm2r_v,
-/* 0x3c */	cmp_i2a_b, cmp_i2a_v,inv,inv,
+/* 0x3c */	cmp_i2a_b, cmp_i2a_v, inv, inv,
 /* 0x40 */	inc_r_v, inc_r_v, inc_r_v, inc_r_v,
 /* 0x44 */	inv, inc_r_v, inc_r_v, inc_r_v,
 /* 0x48 */	dec_r_v, dec_r_v, dec_r_v, dec_r_v,
@@ -120,7 +120,7 @@ helper_fun opcode_table [256] = {
 /* 0x5c */	pop_r_v, pop_r_v, pop_r_v, pop_r_v,
 /* 0x60 */	inv, inv, inv, inv,
 /* 0x64 */	inv, inv, operand_size, inv,
-/* 0x68 */	push_i_v, imul_i_rm2r_v,push_i_b, imul_si_rm2r_v,
+/* 0x68 */	push_i_v, imul_i_rm2r_v, push_i_b, imul_si_rm2r_v,
 /* 0x6c */	inv, inv, inv, inv,
 /* 0x70 */	jo_si_b, jno_si_b, jb_si_b, jae_si_b,
 /* 0x74 */	je_si_b, jne_si_b, jbe_si_b, ja_si_b,
@@ -183,8 +183,8 @@ helper_fun _2byte_opcode_table [256] = {
 /* 0x4c */	inv, inv, inv, inv, 
 /* 0x50 */	inv, inv, inv, inv, 
 /* 0x54 */	inv, inv, inv, inv,
-/* 0x58 */	inv, inv, inv, inv, 
-/* 0x5c */	inv, inv, inv, inv, 
+/* 0x58 */  inv, inv, inv, inv, 
+/* 0x5c */	inv, inv, inv, inv,
 /* 0x60 */	inv, inv, inv, inv,
 /* 0x64 */	inv, inv, inv, inv,
 /* 0x68 */	inv, inv, inv, inv, 
@@ -200,7 +200,7 @@ helper_fun _2byte_opcode_table [256] = {
 /* 0x90 */	inv, seto_rm_b, setb_rm_b, setae_rm_b,
 /* 0x94 */	sete_rm_b, setne_rm_b, setbe_rm_b, seta_rm_b,
 /* 0x98 */	inv, sets_rm_b, inv, setp_rm_b, 
-/* 0x9c */	inv, setge_rm_b, inv, setg_rm_b,  
+/* 0x9c */	inv, setge_rm_b, inv, setg_rm_b, 
 /* 0xa0 */	inv, inv, inv, inv, 
 /* 0xa4 */	inv, inv, inv, inv,
 /* 0xa8 */	inv, inv, inv, inv,
