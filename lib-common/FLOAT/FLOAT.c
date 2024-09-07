@@ -11,6 +11,7 @@ typedef union{
 	uint32_t val;
 }Float;
 
+#define _sign(x) ((x) & 0x80000000)
 
 FLOAT F_mul_F(FLOAT a, FLOAT b) {
 	int64_t scale = ((int64_t)a * (int64_t)b) >> 16;
