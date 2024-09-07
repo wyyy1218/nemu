@@ -52,7 +52,7 @@ clean: clean-cpp
 
 
 ##### some convinient rules #####
-USERPROG := obj/testcase/print-FLOATs
+USERPROG := obj/testcase/sub-longlong
 ENTRY := $(kernel_BIN)
 
 entry: $(ENTRY)
