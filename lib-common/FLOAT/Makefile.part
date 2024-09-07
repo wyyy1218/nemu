@@ -15,7 +15,3 @@ $(FLOAT_O):lib-common/FLOAT/FLOAT.c
 	$(CC) $(CFLAGS) $^ -m32 -O2 -fno-builtin -fno-stack-protector -D_FORTIFY_SOURCE=0 -Ilib-common -o $@
 
 
-$(FLOAT_VFPRINTF_O):lib-common/FLOAT/FLOAT_vfprintf.c
-	test -d obj/lib-common/FLOAT || mkdir -p obj/lib-common/FLOAT
-	$(CC) $(CFLAGS) $^ -m32 -O2 -fno-builtin -fno-stack-protector -D_FORTIFY_SOURCE=0 -Ilib-common -o $@
-
