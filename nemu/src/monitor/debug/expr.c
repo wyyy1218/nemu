@@ -6,6 +6,7 @@
 #include <sys/types.h>
 #include <regex.h>
 #include <stdlib.h>
+#include "monitor/elf.h"
 enum {
 	NOTYPE = 256,EQ,REGISTER,HEX,NUM,OR,AND,NEQ,MINUS,POINTER,
 	/* TODO: Add more token types */
