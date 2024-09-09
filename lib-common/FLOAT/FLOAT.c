@@ -36,7 +36,8 @@ FLOAT F_div_F(FLOAT a, FLOAT b) {
 	 * It is OK not to use the template above, but you should figure
 	 * out another way to perform the division.
 	 */
-    FLOAT q, r;
+
+	FLOAT q, r;
 	__asm__ __volatile__("idiv %2" 
 							: "=a"(q), "=d"(r) 
 							: "r"(b), "a"(a << 16), "d"(a >> 16));
@@ -93,4 +94,5 @@ FLOAT pow(FLOAT x, FLOAT y) {
 
 	return t;
 }
+
 
