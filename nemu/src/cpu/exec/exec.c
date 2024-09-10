@@ -193,7 +193,7 @@ helper_fun _2byte_opcode_table [256] = {
 /* 0x74 */	inv, inv, inv, inv,
 /* 0x78 */	inv, inv, inv, inv, 
 /* 0x7c */	inv, inv, inv, inv, 
-/* 0x80 */	jo_si_v, jno_si_v, jb_si_v, jae_si_v,
+/* 0x80 */	inv, inv, inv, inv,
 /* 0x84 */	je_si_v, jne_si_v, jbe_si_v, ja_si_v,
 /* 0x88 */	js_si_v, jns_si_v, jp_si_v, jpo_si_v,
 /* 0x8c */	jl_si_v, jge_si_v, jng_si_v, jnle_si_v, 
