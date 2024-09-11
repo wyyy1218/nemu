@@ -21,87 +21,79 @@ void init_wp_pool() {
 }
 
 WP* new_wp() {
-    if (free_ == NULL) {
-        printf("No more watch points!\n");
-        assert(0);
-        return NULL;
-    }else{
-		WP* newnode = free_;
-		free_ = free_->next;
-		newnode->next = head;
-		head = newnode;
-		return newnode;
+   WP *n, *p;
+    n = free_;
+    p = head;
+    free_ = free_ -> next;
+    n -> next = NULL;
+    if(p == NULL) { head = n; p = head;}
+    else{
+        while (p -> next) p = p ->next;
+        p -> next = n;
+    }
+    return n;
 	}
-}
+
 
 void free_wp(WP* wp){
-	if(wp == NULL){
-		printf("no such watch point!\n");
-		return;
-	}
-	if(wp == head){
-		head = head -> next;
-		wp -> next = free_;
-		free_ = wp;
-	}
-	else{
-		WP* p = head;
-		while(p != NULL){
-			if(p -> next == wp){
-				p -> next = wp -> next;
-				wp->next = free_;
-				free_ = wp;
-				return;
-			}
-			p = p->next;
-		}
-	}
+	 WP *h, *p;
+    p = free_;
+    if(p == NULL) { p = wp; free_ = wp;}
+    else{
+        while (p -> next) p = p -> next;
+        p -> next = wp;
+    }
+    h = head;
+    if( head == NULL ) assert(0);
+    if ( head -> NO == wp -> NO ) head = head -> next;
+    else{
+        while (h -> next != NULL && h -> next -> NO != wp -> NO) h = h -> next;
+        if(h -> next == NULL && h -> NO == wp -> NO) printf("GHOST!!!");
+        else if (h -> next -> NO == wp -> NO) h -> next = h -> next -> next;
+    }
+    wp -> next = NULL;
 }
 
-void info_w() {
-    WP* p = head;
-    if (p == NULL) {
-        printf("No watch points now!\n");
-    } else {
-        while (p != NULL) {
-            printf("watch point %d : %s\t = %d \t 0x%08x\n", p->NO, p->exp, p->value, p->value);
-            p = p->next;
-        }
+void info_wp() {
+    WP *p;
+    p = head;
+    while (p != NULL){
+        printf ("Watchpoint %d: %s = %d\n",p -> NO, p -> args, p -> val);
+        p = p -> next;
     }
 }
 
-WP* search_watchpoint(int n) {
-    if (n < 0 || n >= NR_WP) {
-        printf("No such watchpoint!\n");
-        return NULL;
-    }
-    WP* p = head;
-    while (p != NULL) {
-        if (p->NO == n) {
-            printf("This watchpoint has been deleted successfully!\n");
-            return p; 
-        }
-        p = p->next;
-    }
-    printf("No such watchpoint\n");
-    return NULL;
+void delete_wp(int num){
+    WP *p = head;
+	while(p -> next && p -> NO != num){
+		p = p -> next;
+	}
+	if( p -> NO == num )
+    	free_wp (p);
+	else
+		printf("unexpected number, delete failed\n");
 }
 
-bool test_change() {
-    bool changed = false;
-    WP* p = head;
-    while (p != NULL) {
-        bool success = true;
-        uint32_t res = expr(p->exp, &success);
-        if (res != p->value) {
-            changed = true;
-            printf("Hint watchpoint %d at address 0x%08x, expr = %s\n", p->NO, cpu.eip, p->exp);
-            printf("Old value = 0x%08x\n", p->value);
-            printf("New value = 0x%08x\n", res);
+bool check_wp(){
+    WP* wp;
+    wp = head;
+    bool suc, key;
+    key = true;
+    while(wp != NULL){
+        int val = expr(wp -> args, &suc);
+        if(!suc) assert(1);
+        if(wp -> val != val){
+            key = false;
+            printf ("Hint breakpoint %d at address 0x%08x\n", wp -> NO, cpu.eip);
+            printf ("Watchpoint %d: %s\n",wp -> NO,wp -> args);
+            printf ("Old value = %d\n",wp -> val);
+            printf ("New value = %d\n",val);
+            wp -> val = val;
         }
-        p = p->next;
+        wp = wp ->next;
     }
-    return changed;
+    
+    return key;
 }
 
 /* TODO: Implement functionality of watchpoint */

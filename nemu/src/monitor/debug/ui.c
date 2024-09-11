@@ -1,6 +1,7 @@
 #include "monitor/monitor.h"
 #include "monitor/expr.h"
 #include "monitor/watchpoint.h"
+#include "monitor/elf.h"
 #include "nemu.h"
 
 #include <stdlib.h>
@@ -57,7 +58,7 @@ static int  cmd_info(char *args){
 	printf("eip \t0x%08x \t%d\n",cpu.eip,cpu.eip);
 	}
 	else if(args[0] == 'w'){
-		info_w();
+		info_wp();
 	}
 	return 0;
 }
@@ -101,40 +102,31 @@ static int cmd_p(char *args){
 }
 
 static int cmd_w(char *args){
-	if (args == NULL){
-		printf("wrong expression\n");
-		return 0;
+	if (args == NULL) {
+        printf("Argument lost, you may mean\n\tw [expression]\n");
+        return 0;
 	}
-	bool success = true;
-	uint32_t res = expr(args, &success);
-	if(success == false){
-		printf("wrong expression\n");
-		return 0;
-	}
-	WP* wp = new_wp();
-	if(wp == NULL){
-		printf("Add watchpoint failed\n");
-		return 0;
-	}
-	wp-> value = res;
-	strcpy(wp->exp, args);
-	printf("watch point %d: %s\n",wp->NO,wp->exp);
-	return 0;
+    WP *wp;
+    bool suc;
+    wp = new_wp();
+    wp -> val = expr (args,&suc);
+    if (!suc) { Assert (1,"Wrong expression\n"); delete_wp(wp -> NO); return 0; }
+    printf ("Watchpoint %d: %s\n",wp -> NO, args);
+    strcpy (wp -> args, args);
+    printf ("Value : %d\n",wp -> val);
+    return 0;
 }
 
 static int cmd_d(char *args){
-	char *arg = strtok(NULL," ");
-	if(arg == NULL){
-		printf("wrong expression");
-		return 0;
+	if (args == NULL) {
+        printf("Argument lost, you may mean\n\td [watchpointNum]\n");
+        return 0;
 	}
-	int num;
-	sscanf(arg,"%d",&num);
-	WP* target = search_watchpoint(num);
-	if(target != NULL){
-		free_wp(target);
-	}
-	return 0;
+    int num;
+    sscanf(args, "%d", &num);
+    delete_wp(num);
+    
+    return 0;
 }
 
 static struct {

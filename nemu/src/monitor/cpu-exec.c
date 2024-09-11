@@ -20,8 +20,6 @@ char asm_buf[128];
 /* Used with exception handling. */
 jmp_buf jbuf;
 
-extern bool test_change();
-
 void print_bin_instr(swaddr_t eip, int len) {
 	int i;
 	int l = sprintf(asm_buf, "%8x:   ", eip);
@@ -76,8 +74,8 @@ void cpu_exec(volatile uint32_t n) {
 #endif
 
 		/* TODO: check watchpoints here. */
-		if(test_change())
-			nemu_state = STOP;
+		bool jug = check_wp();
+		if ( !jug ) nemu_state = STOP;
 
 
 #ifdef HAS_DEVICE
