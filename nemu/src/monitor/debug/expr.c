@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include "monitor/elf.h"
 enum {
-	NOTYPE = 256,EQ,REGISTER,HEX,NUM,OR,AND,NEQ,MINUS,POINTER,
+	NOTYPE = 256,EQ,REGISTER,HEX,NUM,OR,AND,NEQ,MINUS,POINTER,VAR
 	/* TODO: Add more token types */
 
 };
@@ -22,6 +22,7 @@ static struct rule {
 	/* TODO: Add more rules.
 	 * Pay attention to the precedence level of different rules.
 	 */
+    {"[a-zA-Z][A-Za-z0-9_]*", VAR, 0},
     {"\\$[a-zA-z]+", REGISTER,0},
     {"\\b0[xX][0-9a-fA-F]+\\b", HEX,0},
     {"\\b[0-9]+\\b", NUM,0},
@@ -211,8 +212,14 @@ uint32_t eval(int p, int q) {
                     }
                 }
             }
-            else assert(1);
         }
+        else if (tokens[p].type == VAR) {
+            bool success = false;
+            num = getVariable(tokens[p].str, &success);
+            if(!success) Assert(1, "wrong varibale");
+        }
+
+        else assert(1);
         
         return num;
     }else if (check_parentheses(p, q) == 1) {
