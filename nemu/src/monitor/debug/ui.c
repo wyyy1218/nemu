@@ -85,20 +85,18 @@ static int cmd_x(char *args){
 }
 
 static int cmd_p(char *args){
-	if(args == NULL){
-		printf("please input the correct argument\n");
-		return 0;
-	}
-	bool success = true;
-	uint32_t res = expr(args, &success);
-	if(success == false){
-		printf("incorrect expression!\n");
-		return 0;
-	}
-	else{
-		printf("0x%08x(%u)\n",res,res);
-		return 0;
-	}
+	 if (args == NULL) {
+        printf("Argument lost, you may mean\n\tp [expression]\n");
+        return 0;
+    }
+    bool success;
+    int val;
+    val = expr(args, &success);
+    if(success)
+        printf("Expression value = %d, 0x%x in hex\n", val, val);
+    else
+        Assert(1, "Unexpected expression");
+    return 0;
 }
 
 static int cmd_w(char *args){
@@ -129,6 +127,11 @@ static int cmd_d(char *args){
     return 0;
 }
 
+static int cmd_bt(char *args) {
+	getFrame();
+    return 0;
+}
+
 static struct {
 	char *name;
 	char *description;
@@ -144,6 +147,7 @@ static struct {
 	{ "w", "Add watchpoint", cmd_w},
 	{ "watch", "Add watchpoint", cmd_w},
 	{ "d", "Delete watchpoint", cmd_d},
+	{ "bt", "Print the stack information", cmd_bt},
 	/* TODO: Add more commands */
 
 };

@@ -148,7 +148,7 @@ uint32_t dom_op(int p, int q){
     int min_priority = 10;
     int i;
     for(i = p; i <= q; i ++){
-        if (tokens[i].type == NUM || tokens[i].type == HEX || tokens[i].type == REGISTER)
+        if (tokens[i].type == NUM || tokens[i].type == HEX || tokens[i].type == REGISTER|| tokens[i].type == VAR)
                     continue;
         int count = 0;
         bool key = true;
@@ -272,11 +272,15 @@ uint32_t expr(char *e, bool *success) {
 	}
 	 int i = 0;
     for (i = 0;i < nr_token; i ++) {
-        if (tokens[i].type == '*' && (i == 0 || (tokens[i - 1].type != NUM && tokens[i - 1].type != HEX && tokens[i - 1].type != REGISTER && tokens[i - 1].type !=')'))) {
-            tokens[i].type = POINTER;
+         if (tokens[i].type == '*' && 
+                (i == 0 || 
+                    (tokens[i - 1].type != NUM&& tokens[i - 1].type != HEX&& tokens[i - 1].type != REGISTER && tokens[i - 1].type != VAR  && tokens[i - 1].type !=')'))) {
+               tokens[i].type = POINTER;
                 tokens[i].priority = 6;
             }
-        if (tokens[i].type == '-' && (i == 0 || (tokens[i - 1].type != NUM && tokens[i - 1].type != HEX && tokens[i - 1].type != REGISTER && tokens[i - 1].type !=')'))) {
+        if (tokens[i].type == '-' && 
+                (i == 0 || 
+                    (tokens[i - 1].type != NUM&& tokens[i - 1].type != HEX&& tokens[i - 1].type != REGISTER && tokens[i - 1].type != VAR  && tokens[i - 1].type !=')'))) {
                 tokens[i].type = MINUS;
                 tokens[i].priority = 6;
             }
