@@ -1,11 +1,21 @@
 #include "FLOAT.h"
-#include <string.h>
+#include <stdint.h>
+
+typedef union{
+	struct{
+		uint32_t m : 23;
+		uint32_t e : 8;
+		uint32_t s : 1;
+	};
+
+	uint32_t val;
+}Float;
+
+#define _sign(x) ((x) & 0x80000000)
 
 FLOAT F_mul_F(FLOAT a, FLOAT b) {
-	//nemu_assert(0);
-	long long x = (long long)a * (long long)b; //防止溢出
-	FLOAT result = (FLOAT)(x >> 16);
-	return result;
+	int64_t scale = ((int64_t)a * (int64_t)b) >> 16;
+	return scale;
 }
 
 FLOAT F_div_F(FLOAT a, FLOAT b) {
@@ -27,20 +37,11 @@ FLOAT F_div_F(FLOAT a, FLOAT b) {
 	 * out another way to perform the division.
 	 */
 
-	//nemu_assert(0);
-	int qwq = 1;
-	if(a < 0) { qwq *= -1; a = -a; }
-	if(b < 0) { qwq *= -1; b = -b; }
-	FLOAT x = (a / b);
-	a = a % b;
-	int i;
-	for(i = 0; i < 16; i++){
-		a <<= 1; x <<= 1;
-		if(a >= b){	
-			a -= b; x++;
-		}
-	}
-	return x * qwq;
+	FLOAT q, r;
+	__asm__ __volatile__("idiv %2" 
+							: "=a"(q), "=d"(r) 
+							: "r"(b), "a"(a << 16), "d"(a >> 16));
+	return q;
 }
 
 FLOAT f2F(float a) {
@@ -54,26 +55,18 @@ FLOAT f2F(float a) {
 	 * performing arithmetic operations on it directly?
 	 */
 
-	//nemu_assert(0);
-	int bb[1];
-	memcpy((void *)bb, (void *)&a, 4);
-	int b = bb[0];
-	int sign = b >> 31;
-	int exp = (b >> 23) & 0xff;
-	FLOAT frac = b & 0x7fffff;
-	if (exp != 0) frac += 1 << 23;		
-	else exp = 1;					
-	exp -= 150;
-	if(exp + 16 > 0) frac <<= exp + 16;
-	else if(exp + 16 < 0) frac >>= -(exp + 16);
-	if(!sign) return frac;
-	else return -frac;
+	Float f;
+	void *temp = &a;
+	f.val = *(uint32_t *)temp;
+	uint32_t m = f.m | (1 << 23);
+	int shift = 134 - (int)f.e;
+	if(shift < 0) m <<= (-shift);
+	else m >>= shift;
+	return (_sign(f.val) ? -m : m);
 }
 
 FLOAT Fabs(FLOAT a) {
-	//nemu_assert(0);
-	if(a<0) return -a;
-	else return a;
+	return _sign(a) ? -(a) : (a);
 }
 
 /* Functions below are already implemented */
