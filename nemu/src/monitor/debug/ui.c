@@ -93,7 +93,7 @@ static int cmd_p(char *args){
     int val;
     val = expr(args, &success);
     if(success)
-        printf("Expression value = %d, 0x%x in hex\n", val, val);
+        printf("0x%08x(%u)\n",val,val);
     else
         Assert(1, "Unexpected expression");
     return 0;
