@@ -28,6 +28,7 @@ include game/Makefile.part
 
 nemu: $(nemu_BIN)
 testcase: $(testcase_BIN)
+lib-common: $(lib-common_BIN)
 kernel: $(kernel_BIN)
 game: $(game_BIN)
 
