@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "memory/memory.h"
+#include "monitor/expr.h"
 #include "cpu/reg.h"
 
 #endif
