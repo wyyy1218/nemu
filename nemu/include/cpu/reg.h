@@ -34,7 +34,7 @@ typedef struct {
      
      union {
 		struct {
-uint32_t CF:	1;
+      uint32_t CF:	1;
       uint32_t   :	1;
       uint32_t PF:	1;
       uint32_t   :  1;
