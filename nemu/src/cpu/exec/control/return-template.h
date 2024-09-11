@@ -1,5 +1,7 @@
 #include "cpu/exec/template-start.h"
 
+#define instr ret
+
 make_helper(ret){
 	cpu.eip = swaddr_read(reg_l(R_ESP), 4) - 1;
 	cpu.esp += 4;
