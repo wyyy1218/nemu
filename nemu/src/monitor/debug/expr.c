@@ -146,13 +146,12 @@ bool check_parentheses(int p, int q)
 uint32_t dom_op(int p, int q){
     int domop = p;
     int min_priority = 10;
-    int i;
+    int i,j;
     for(i = p; i <= q; i ++){
         if (tokens[i].type == NUM || tokens[i].type == HEX || tokens[i].type == REGISTER|| tokens[i].type == VAR)
                     continue;
         int count = 0;
         bool key = true;
-        int j;
         for (j = i - 1; j >= p ;j --){
             if (tokens[j].type == '(' && !count){
                 key = false;
