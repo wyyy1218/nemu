@@ -19,6 +19,7 @@
 #include "arith/sbb.h"
 #include "arith/sub.h"
 #include "arith/add.h"
+#include "arith/cmp.h"
 
 #include "control/jmp.h"
 #include "control/call.h"
@@ -34,7 +35,6 @@
 #include "logic/shr.h"
 #include "logic/shrd.h"
 #include "logic/test.h"
-#include "logic/cmp.h"
 #include "logic/setcc.h"
 
 #include "string/rep.h"
