@@ -1,4 +1,4 @@
-s#ifndef __FLOAT_H__
+#ifndef __FLOAT_H__
 #define __FLOAT_H__
 
 #include "trap.h"
