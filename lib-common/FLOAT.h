@@ -4,13 +4,13 @@
 #include "trap.h"
 
 typedef int FLOAT;
-
 static inline int F2int(FLOAT a) {
-	return a >> 16;
+	int ret = a & 0xffff0000;
+	return ret >> 16;
 }
 
 static inline FLOAT int2F(int a) {
-	return 	a << 16;
+	return a << 16;
 }
 
 static inline FLOAT F_mul_int(FLOAT a, int b) {
@@ -19,7 +19,6 @@ static inline FLOAT F_mul_int(FLOAT a, int b) {
 
 static inline FLOAT F_div_int(FLOAT a, int b) {
 	return a / b;
-}
 
 FLOAT f2F(float);
 FLOAT F_mul_F(FLOAT, FLOAT);
