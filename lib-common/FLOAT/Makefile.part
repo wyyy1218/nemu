@@ -12,10 +12,11 @@ $(FLOAT): $(FLOAT_A_OBJ)
 
 FLOAT_CFLAGS := -O2 -m32 -fno-builtin -fno-stack-protector -D_FORTIFY_SOURCE=0 -march=i386 -mtune=i386
 
-$(FLOAT_O):lib-common/FLOAT/FLOAT.c
+$(FLOAT_O):
 	mkdir -p obj/lib-common/FLOAT
-	gcc $(CFLAGS) -m32 -O2 -fno-builtin -fno-stack-protector -D_FORTIFY_SOURCE=0 -fno-builtin $^ -o $@ -Ilib-common
+	$(CC) $(FLOAT_CFLAGS) -c lib-common/FLOAT/FLOAT.c -o $(FLOAT_O) -Ilib-common
 
-$(FLOAT_VFPRINTF_O):lib-common/FLOAT/FLOAT_vfprintf.c
-	gcc $(CFLAGS) -m32 -O2 -fno-builtin -fno-stack-protector -D_FORTIFY_SOURCE=0 -fno-builtin $^ -o $@ -Ilib-common
+$(FLOAT_VFPRINTF_O):
+	mkdir -p obj/lib-common/FLOAT
+	$(CC) $(FLOAT_CFLAGS) -c lib-common/FLOAT/FLOAT_vfprintf.c -o $(FLOAT_VFPRINTF_O) -Ilib-common
 
