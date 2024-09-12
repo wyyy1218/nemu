@@ -19,7 +19,7 @@ static inline FLOAT F_mul_int(FLOAT a, int b) {
 
 static inline FLOAT F_div_int(FLOAT a, int b) {
 	return a / b;
-
+}
 FLOAT f2F(float);
 FLOAT F_mul_F(FLOAT, FLOAT);
 FLOAT F_div_F(FLOAT, FLOAT);
