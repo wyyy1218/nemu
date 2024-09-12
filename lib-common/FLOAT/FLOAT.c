@@ -1,4 +1,5 @@
 #include "FLOAT.h"
+#include <string.h>
 
 FLOAT F_mul_F(FLOAT a, FLOAT b) {
 	long long ret = 1ll * a * b;
