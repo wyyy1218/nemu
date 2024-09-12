@@ -20,12 +20,12 @@ static make_helper(_2byte_esc);
 /* 0x80 */
 make_group(group1_b,
 	add_i2rm_b, or_i2rm_b, inv, inv, 
-	and_i2rm_b, inv, inv, cmp_i2rm_b)
+	and_i2rm_b, inv, xor_i2a_b, cmp_i2rm_b)
 
 /* 0x81 */
 make_group(group1_v,
-	add_i2rm_v, or_i2rm_v, inv, inv, 
-	and_i2rm_v, sub_i2rm_v, inv, cmp_i2rm_v)
+	add_i2rm_v, or_i2rm_v, inv,sub_i2rm_v,  
+	and_i2rm_v, sub_i2rm_v, xor_i2rm_v, cmp_i2rm_v)
 
 /* 0x83 */
 make_group(group1_sx_v,
@@ -122,10 +122,10 @@ helper_fun opcode_table [256] = {
 /* 0x64 */	inv, inv, operand_size, inv,
 /* 0x68 */	push_i_v, imul_i_rm2r_v, push_i_b, imul_si_rm2r_v,
 /* 0x6c */	inv, inv, inv, inv,
-/* 0x70 */	jo_si_b, jno_si_b, jb_si_b, jae_si_b,
+/* 0x70 */	inv, inv, inv, inv,
 /* 0x74 */	je_si_b, jne_si_b, jbe_si_b, ja_si_b,
-/* 0x78 */	js_si_b, jns_si_b, jp_si_b, jpo_si_b,
-/* 0x7c */	jl_si_b, jge_si_b, jng_si_b, jnle_si_b,
+/* 0x78 */  js_si_b, jns_si_b, inv, inv,
+/* 0x7c */  jl_si_b, jge_si_b, jle_si_b, jg_si_b,
 /* 0x80 */	group1_b, group1_v, inv, group1_sx_v, 
 /* 0x84 */	test_r2rm_b, test_r2rm_v, inv, inv,
 /* 0x88 */	mov_r2rm_b, mov_r2rm_v, mov_rm2r_b, mov_rm2r_v,
@@ -193,20 +193,20 @@ helper_fun _2byte_opcode_table [256] = {
 /* 0x74 */	inv, inv, inv, inv,
 /* 0x78 */	inv, inv, inv, inv, 
 /* 0x7c */	inv, inv, inv, inv, 
-/* 0x80 */	jo_si_v, jno_si_v, jb_si_v, jae_si_v,
+/* 0x80 */	inv, inv, inv, inv,
 /* 0x84 */	je_si_v, jne_si_v, jbe_si_v, ja_si_v,
-/* 0x88 */	js_si_v, jns_si_v, jp_si_v, jpo_si_v,
-/* 0x8c */	jl_si_v, jge_si_v, jng_si_v, jnle_si_v, 
-/* 0x90 */	inv, seto_rm_b, setb_rm_b, setae_rm_b,
-/* 0x94 */	sete_rm_b, setne_rm_b, setbe_rm_b, seta_rm_b,
-/* 0x98 */	inv, sets_rm_b, inv, setp_rm_b, 
-/* 0x9c */	inv, setge_rm_b, inv, setg_rm_b, 
+/* 0x88 */  js_si_v, jns_si_v, inv, inv, 
+/* 0x8c */  jl_si_v, jge_si_v, jle_si_v, jg_si_v, 
+/* 0x90 */	inv, inv, inv, inv,
+/* 0x94 */	inv, setne_rm_b, inv, inv,
+/* 0x98 */	inv, inv, inv, inv, 
+/* 0x9c */	inv, inv, inv, inv, 
 /* 0xa0 */	inv, inv, inv, inv, 
 /* 0xa4 */	inv, inv, inv, inv,
 /* 0xa8 */	inv, inv, inv, inv,
 /* 0xac */	shrdi_v, inv, inv, imul_rm2r_v,
 /* 0xb0 */	inv, inv, inv, inv, 
-/* 0xb4 */	inv, inv, movzb_v, movzw_l, 
+/* 0xb4 */	inv, inv, movzb_v, inv,  
 /* 0xb8 */	inv, inv, inv, inv,
 /* 0xbc */	inv, inv, movsb_v, movsw_l,
 /* 0xc0 */	inv, inv, inv, inv,
