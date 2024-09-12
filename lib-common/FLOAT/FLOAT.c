@@ -68,11 +68,12 @@ FLOAT f2F(float a) {
 	if (exp < 0) last >>= -exp;
 	if (exp > 0) last <<= exp;
 
-	if (sign) return -last;else return last;
+	if (sign) return -last;
+	else return last;
 }
 
 FLOAT Fabs(FLOAT a) {
-	if (a < 0) 
+	if (_sign(a)) 
 	return -a;
 	else return a;
 }
