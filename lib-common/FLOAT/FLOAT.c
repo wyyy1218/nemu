@@ -51,32 +51,32 @@ FLOAT f2F(float a) {
 	 * performing arithmetic operations on it directly?
 	 */
 
-	int b = *(int *)&a;
-	int sign = b & 0x80000000;
-	int exp = (b >> 23) & 0xff;
-	int last = b & 0x7fffff;	
-	
-	if(exp == 255) {
-		if (sign) return -0x7fffffff;
-		else return 0x7fffffff;
-}
-	
-	if(exp == 0) return 0;
+	int arr[1];
+	//不直接执行算术运算的情况下将其取出
+	memcpy((void*)arr, (void*)&a, 4);
+	int f = *arr;
 
-	last |= 1 << 23;
-	exp -= 134;	
-	if (exp < 0) last >>= -exp;
-	if (exp > 0) last <<= exp;
+	int sign = f >> 31;
+	int exp = f >> 23;
+	exp &= 0xff;
 
-	if (sign) return -last;
-	else return last;
+	FLOAT frac = f & 0x7fffff;
+	if(exp != 0) frac = frac + (1 << 23);
+	else exp = 1;
+	exp -= 150;
+	if(exp + 16 > 0) frac <<= exp + 16;
+	else if (exp + 16 < 0){
+		frac >>= -(exp + 16);
+	}
+
+	if(sign == 0) return frac;
+	else return -frac;
 }
 
 FLOAT Fabs(FLOAT a) {
-	if (a >> 31) 
-		return 1;
-	else
-		return -1;
+	if (a < 0) 
+	return -a;
+	else return a;
 }
 
 /* Functions below are already implemented */
