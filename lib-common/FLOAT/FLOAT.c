@@ -73,9 +73,10 @@ FLOAT f2F(float a) {
 }
 
 FLOAT Fabs(FLOAT a) {
-	if (_sign(a)) 
-	return -a;
-	else return a;
+	if (a >> 31) 
+		return 1;
+	else
+		return -1;
 }
 
 /* Functions below are already implemented */
