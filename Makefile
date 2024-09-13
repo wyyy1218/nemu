@@ -4,7 +4,7 @@
 
 CC := gcc
 LD := ld
-CFLAGS := -MMD -Wall -Werror -c -D_FORTIFY_SOURCE=0
+CFLAGS := -MMD -Wall -Werror -c 
 
 LIB_COMMON_DIR := lib-common
 LIBC_INC_DIR := $(LIB_COMMON_DIR)/uclibc/include
@@ -54,8 +54,8 @@ clean: clean-cpp
 
 ##### some convinient rules #####
 USERPROG := obj/testcase/mov-c
-ENTRY := $(USERPROG)
-#ENTRY := $(kernel_BIN)
+#ENTRY := $(USERPROG)
+ENTRY := $(kernel_BIN)
 
 entry: $(ENTRY)
 	objcopy -S -O binary $(ENTRY) entry
