@@ -38,6 +38,8 @@ void init_monitor(int argc, char *argv[]) {
 	/* Initialize the watchpoint pool. */
 	init_wp_pool();
 
+	init_cache();
+
 	/* Display welcome message. */
 	welcome();
 }
@@ -75,7 +77,8 @@ static void load_entry() {
 }
 
 void restart() {
-	/* Perform some initialization to restart a program */
+	init_cache();
+		/* Perform some initialization to restart a program */
 #ifdef USE_RAMDISK
 	/* Read the file with name `argv[1]' into ramdisk. */
 	init_ramdisk();
@@ -87,6 +90,7 @@ void restart() {
 	/* Set the initial instruction pointer. */
 	cpu.eip = ENTRY_START;
 	cpu.eflags.val = 2;
+
 	/* Initialize DRAM. */
 	init_ddr3();
 }
