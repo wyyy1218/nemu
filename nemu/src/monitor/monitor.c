@@ -10,6 +10,8 @@ void load_elf_tables(int, char *[]);
 void init_regex();
 void init_wp_pool();
 void init_ddr3();
+void init_cache();
+void init_tlb();
 
 FILE *log_fp = NULL;
 
@@ -37,8 +39,6 @@ void init_monitor(int argc, char *argv[]) {
 
 	/* Initialize the watchpoint pool. */
 	init_wp_pool();
-
-	init_cache();
 
 	/* Display welcome message. */
 	welcome();
@@ -75,10 +75,18 @@ static void load_entry() {
 	assert(ret == 1);
 	fclose(fp);
 }
+static void init_cr0(){
+	cpu.cr0.protect_enable = 0; //real mode turn to protect mode
+	cpu.cr0.paging = 0; //page mode
+}
+
+static void init_CS(){
+	cpu.cs.base = 0;
+  	cpu.cs.limit = 0xffffffff;
+}
 
 void restart() {
-	init_cache();
-		/* Perform some initialization to restart a program */
+	/* Perform some initialization to restart a program */
 #ifdef USE_RAMDISK
 	/* Read the file with name `argv[1]' into ramdisk. */
 	init_ramdisk();
@@ -89,8 +97,24 @@ void restart() {
 
 	/* Set the initial instruction pointer. */
 	cpu.eip = ENTRY_START;
-	cpu.eflags.val = 2;
+
+	/* Set EFLAGS. */
+	cpu.eflags.val = 0x00000002;
+	
+	/* Initialize cache */
+	init_cache();
 
 	/* Initialize DRAM. */
 	init_ddr3();
+
+	/* Initialize CR0. */
+	init_cr0();
+	
+	/* Initialize CS. */
+	init_CS();
+
+	/* Initialize tlb. */
+	init_tlb();
+
+
 }

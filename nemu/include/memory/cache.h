@@ -19,25 +19,23 @@
 #define CACHE_L2_SET_NUM (1 << CACHE_L2_SET_BIT)
 
 typedef struct{
-    uint8_t data[CACHE_BLOCK_SIZE];
-    uint32_t tag;
-    bool validVal;
+    bool valid; // 1 byte, 8 bit
+    uint32_t tag; // 4 byte, 32 bit
+    uint8_t data[CACHE_BLOCK_SIZE]; // (8 bit) 1 byte * 64 = 64 byte
 } L1;
 
 L1 cache_L1[CACHE_L1_SET_NUM * CACHE_L1_WAY_NUM];
 
 void init_cache();
-
 int read_cache_L1(hwaddr_t);
-
 void write_cache_L1(hwaddr_t, size_t, uint32_t);
 
 
 typedef struct{
-    uint8_t data[CACHE_BLOCK_SIZE];
+    bool valid;
     uint32_t tag;
-    bool validVal;
     bool dirtyVal;
+    uint8_t data[CACHE_BLOCK_SIZE];
 } L2;
 
 L2 cache_L2[CACHE_L2_SET_NUM * CACHE_L2_WAY_NUM];
