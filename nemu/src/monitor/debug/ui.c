@@ -8,6 +8,9 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 
+hwaddr_t page_translate(lnaddr_t addr);
+hwaddr_t page_translate_monitor(lnaddr_t addr, int *flag);
+
 void cpu_exec(uint32_t);
 
 /* We use the `readline library to provide more flexibility to read from stdin. */
