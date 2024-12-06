@@ -12,4 +12,4 @@
 #include "jg-template.h"
 #undef DATA_BYTE
 
-make_helper_v(jg_si)
+make_helper_v(jg_i)

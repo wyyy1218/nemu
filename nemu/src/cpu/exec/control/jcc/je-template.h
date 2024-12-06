@@ -2,11 +2,13 @@
 
 #define instr je
 
-static void do_execute(){
-	print_asm("je %x",cpu.eip + 1 + DATA_BYTE + op_src->val);
-	if(cpu.eflags.ZF == 1) cpu.eip += op_src->val;
+void do_execute() {
+  DATA_TYPE_S imm = op_src -> val;
+  print_asm("je %x", cpu.eip + 1 + DATA_BYTE + imm);
+    if (cpu.eflags.ZF == 1) {
+    cpu.eip += imm;
+    }
 }
-
-make_instr_helper(si)
+make_instr_helper(i)
 
 #include "cpu/exec/template-end.h"

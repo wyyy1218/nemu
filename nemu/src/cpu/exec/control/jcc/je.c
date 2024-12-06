@@ -12,4 +12,6 @@
 #include "je-template.h"
 #undef DATA_BYTE
 
-make_helper_v(je_si)
+/* for instruction encoding overloading */
+
+make_helper_v(je_i)

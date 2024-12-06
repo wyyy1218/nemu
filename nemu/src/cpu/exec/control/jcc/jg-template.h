@@ -1,12 +1,15 @@
 #include "cpu/exec/template-start.h"
 
 #define instr jg
-static void do_execute(){
-    int32_t dis = op_src->val;
-    if((cpu.eflags.OF == cpu.eflags.SF) && cpu.eflags.ZF == 0)
-        cpu.eip += dis;
-    print_asm("jg $0x%x",cpu.eip + 1 + DATA_BYTE);
+
+static void do_execute () {
+	DATA_TYPE_S imm = op_src -> val;
+    print_asm("jg\t%x", cpu.eip + 1 + DATA_BYTE + imm);
+    if (cpu.eflags.ZF == 0 && (cpu.eflags.SF == cpu.eflags.OF)) { //Jump if greater (ZF=0 and SF=OF)
+        cpu.eip += imm;
+    }
 }
-make_instr_helper(si)
+
+make_instr_helper(i)
 
 #include "cpu/exec/template-end.h"
